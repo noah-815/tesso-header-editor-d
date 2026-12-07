@@ -73,6 +73,14 @@
   .btn.secondary { background: #fff; color: #000; border: 1px solid #d8d8d8; }
   .btn.primary { background: #000; color: #fff; border: 1px solid #000; }
   .btn:disabled { opacity: .35; cursor: not-allowed; }
+  .history { display: flex; gap: 4px; margin-right: 4px; }
+  .icon-btn {
+    width: 40px; height: 40px; display: grid; place-items: center; padding: 0;
+    border: 0; border-radius: 4px; background: transparent; color: #000; cursor: pointer;
+  }
+  .icon-btn:hover:not(:disabled) { background: rgba(24,29,37,.06); }
+  .icon-btn:disabled { color: #c4c8ce; cursor: default; }
+  .icon-btn:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 1px; }
 
   /* header design dialog */
   .design-dialog {
@@ -1684,6 +1692,10 @@
     <button type="button" data-ver="toggle" aria-pressed="true">보기 토글 있음</button>
   </div>
   <div class="actions">
+    <div class="history" role="group" aria-label="실행 기록">
+      <button type="button" class="icon-btn" id="undoBtn" aria-label="실행 취소" title="실행 취소 (⌘Z)" disabled><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4.5 4 8l3.5 3.5"/><path d="M4 8h7.5a4.5 4.5 0 0 1 0 9H9"/></svg></button>
+      <button type="button" class="icon-btn" id="redoBtn" aria-label="다시 실행" title="다시 실행 (⇧⌘Z)" disabled><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4.5 16 8l-3.5 3.5"/><path d="M16 8H8.5a4.5 4.5 0 0 0 0 9H11"/></svg></button>
+    </div>
     <button type="button" class="btn secondary">취소</button>
     <button type="button" class="btn primary">적용</button>
   </div>
@@ -2940,7 +2952,7 @@ document.getElementById('versionSwitch').addEventListener('click', e => {
   setViewMode('both');
 });
 
-function renderAll() { panes.forEach(p => p.render()); }
+function renderAll() { panes.forEach(p => p.render()); histQueue(); }
 function setPageAll() { panes.forEach(p => { p.setPage(); p.setView(state.view); }); }
 
 // preview state, driven by "컬러 수정 중인 화면 자동 보기"
@@ -3417,8 +3429,6 @@ document.getElementById('depthLogo').addEventListener('click', e => {
   if (!slot) return;
   if (e.target.closest('[data-logo-pick]')) { logoTarget = slot.dataset.tone; logoFile.value = ''; logoFile.click(); }
   else if (e.target.closest('[data-logo-del]')) {
-    const f = state.logoFiles[slot.dataset.tone];
-    if (f && f.src.startsWith('blob:')) URL.revokeObjectURL(f.src);
     state.logoFiles[slot.dataset.tone] = null;
     syncLogo(); renderAll();
     slot.querySelector('.logo-empty').focus();
@@ -3427,8 +3437,6 @@ document.getElementById('depthLogo').addEventListener('click', e => {
 logoFile.addEventListener('change', () => {
   const file = logoFile.files[0];
   if (!file || !logoTarget || !file.type.startsWith('image/')) return;
-  const old = state.logoFiles[logoTarget];
-  if (old && old.src.startsWith('blob:')) URL.revokeObjectURL(old.src);
   state.logoFiles[logoTarget] = { src: URL.createObjectURL(file), name: file.name, size: fmtSize(file.size) };
   syncLogo(); renderAll();
 });
@@ -3437,6 +3445,62 @@ syncLogo();
 syncEditor();
 syncDisplay();
 setPageAll();
+
+/* ── 실행 취소 · 다시 실행: snapshots of what the user edited (not the page or preview state) ──
+   switching to another header design starts a fresh history;
+   every renderAll() queues a commit; edits within 400ms (a colour drag) become one step.
+   logo blob URLs are never revoked, so undoing a delete brings the image back. */
+var hist = null;
+const HIST_KEYS = ['desk', 'set', 'colors', 'logo', 'overlap', 'tone', 'logoFiles', 'logoOv'];
+const undoBtn = document.getElementById('undoBtn'), redoBtn = document.getElementById('redoBtn');
+const snap = () => JSON.stringify(Object.fromEntries(HIST_KEYS.map(k => [k, state[k]])));
+function histQueue() {
+  if (!hist || hist.restoring) return;
+  clearTimeout(hist.timer);
+  hist.timer = setTimeout(histCommit, 400);
+}
+function histCommit() {
+  clearTimeout(hist.timer); hist.timer = null;
+  const s = snap();
+  if (s === hist.list[hist.i]) return;
+  // 다른 헤더 디자인으로 바꾸면 기록을 새로 시작: undo/redo는 같은 헤더 안의 수정만
+  if (state.desk !== hist.desk || state.set !== hist.set) {
+    hist.list = [s]; hist.i = 0; hist.desk = state.desk; hist.set = state.set;
+    syncHistBtns(); return;
+  }
+  hist.list = hist.list.slice(0, hist.i + 1);
+  hist.list.push(s); hist.i++;
+  if (hist.list.length > 100) { hist.list.shift(); hist.i--; }
+  syncHistBtns();
+}
+function syncHistBtns() {
+  undoBtn.disabled = hist.i <= 0;
+  redoBtn.disabled = hist.i >= hist.list.length - 1;
+}
+function histGo(step) {
+  if (hist.timer) histCommit();
+  const i = hist.i + step;
+  if (i < 0 || i >= hist.list.length) return;
+  hist.i = i;
+  const s = JSON.parse(hist.list[i]);
+  for (const k of HIST_KEYS) state[k] = s[k];
+  hist.restoring = true;
+  closePicker(); syncEditor(); syncDisplay(); syncLogo(); renderAll();
+  hist.restoring = false;
+  syncHistBtns();
+}
+undoBtn.addEventListener('click', () => histGo(-1));
+redoBtn.addEventListener('click', () => histGo(1));
+document.addEventListener('keydown', e => {
+  if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (k !== 'z' && k !== 'y') return;
+  if (e.target.closest?.('input[type="text"], input:not([type]), textarea, [contenteditable]')) return;
+  e.preventDefault();
+  histGo(k === 'y' || e.shiftKey ? 1 : -1);
+});
+hist = { list: [snap()], i: 0, timer: null, restoring: false, desk: state.desk, set: state.set };
+syncHistBtns();
 </script>
 </body>
 </html>
