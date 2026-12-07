@@ -438,10 +438,12 @@
   .back-btn:hover { background: #f4f4f5; }
   .back-btn svg { width: 18px; height: 18px; }
   /* editor depth 2: 로고 (Figma 4307:210264) */
-  .logo-list { display: flex; flex-direction: column; gap: 12px; padding: 20px; }
+  .logo-body { display: flex; flex-direction: column; gap: 16px; padding: 20px; }
+  .logo-desc { margin: 0; font: 400 12px/18px Pretendard, sans-serif; color: #667080; }
+  .logo-list { display: flex; flex-direction: column; gap: 12px; }
   .logo-slot-title {
     height: 48px; padding: 15px 16px 14px; border: 1px solid rgba(51,62,76,.1); border-bottom: 0; border-radius: 8px 8px 0 0;
-    font: 500 12px/18px Pretendard, sans-serif; color: #414e61; margin: 0;
+    font: 600 12px/18px Pretendard, sans-serif; color: #000; margin: 0;
   }
   .logo-card { border: 1px solid rgba(51,62,76,.1); border-radius: 0 0 8px 8px; background: #fff; padding: 1px; overflow: hidden; }
   .logo-img { position: relative; height: 88px; background: url(assets/logo/checker-light.png) center / cover; overflow: hidden; }
@@ -454,12 +456,13 @@
   .logo-edit:hover { background: rgba(0,0,0,.75); }
   .logo-edit svg { width: 14px; height: 14px; }
   .logo-empty {
-    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
     border: 0; background: none; cursor: pointer; font: 500 12px/18px Pretendard, sans-serif;
   }
   .logo-slot[data-tone="light"] .logo-empty { color: #fff; }
-  .logo-slot[data-tone="dark"] .logo-empty { color: #414e61; }
-  .logo-empty svg { width: 16px; height: 16px; }
+  .logo-slot[data-tone="dark"] .logo-empty { color: #111; }
+  .logo-empty svg { width: 20px; height: 20px; }
+  .logo-hint { margin: 0; height: 56px; padding: 0 11px 0 15px; display: flex; align-items: center; justify-content: center; font: 400 11px/14px Pretendard, sans-serif; color: #414e61; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .logo-meta { display: flex; align-items: center; gap: 12px; padding: 11px 11px 11px 15px; }
   .logo-meta .txt { flex: 1 0 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; white-space: nowrap; }
   .logo-meta .txt b { font: 600 12px/18px Pretendard, sans-serif; color: #000; overflow: hidden; text-overflow: ellipsis; }
@@ -472,8 +475,8 @@
   .logo-btn:hover { box-shadow: inset 0 0 0 999px rgba(24,29,37,.04); }
   .logo-btn.danger { color: #e5261c; }
   .logo-btn:focus-visible, .logo-edit:focus-visible, .logo-empty:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
-  .logo-slot:not(.has-img) :is(.logo-edit, .logo-img img, [data-logo-del]) { display: none; }
-  .logo-slot.has-img .logo-empty { display: none; }
+  .logo-slot:not(.has-img) :is(.logo-edit, .logo-img img, .logo-meta) { display: none; }
+  .logo-slot.has-img :is(.logo-empty, .logo-hint) { display: none; }
   .empty-depth { padding: 40px 24px; text-align: center; font-size: 13px; color: var(--ui-sub); line-height: 1.6; }
   .tools-right { display: flex; align-items: center; gap: 16px; margin-left: auto; }
   #depthColor:not(.is-hidden) { display: flex; flex-direction: column; flex: 1 0 auto; }
@@ -1664,8 +1667,8 @@
   <span class="divider" aria-hidden="true"></span>
   <button type="button" class="text-btn" id="openDesigns" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M13.0563 13.5394C12.9787 13.2496 13.2936 12.9934 13.5828 13.1113L18.2476 15.0164C18.5288 15.1312 18.4904 15.5216 18.1898 15.6024L16.0365 16.1794C15.9595 16.2 15.8876 16.2363 15.8265 16.286C15.7653 16.3357 15.7158 16.3975 15.6825 16.4666L14.8971 18.0926C14.7639 18.3686 14.3438 18.3442 14.2664 18.056L13.0563 13.5394ZM17.5868 3.34001C18.0069 3.38278 18.3346 3.73787 18.3346 4.16927V14.2547L17.0016 13.7111V11.4748H3.00098V15.3363H12.7406L13.0978 16.6693H2.5013C2.04107 16.6693 1.66797 16.2962 1.66797 15.8359V4.16927C1.66797 3.70903 2.04106 3.33594 2.5013 3.33594H17.5013L17.5868 3.34001ZM3.00098 10.1418H17.0016V4.66895H3.00098V10.1418ZM6.37744 5.54867C6.74563 5.54867 7.04395 5.84698 7.04395 6.21517C7.04373 6.58317 6.7455 6.88167 6.37744 6.88167H4.52848C4.16043 6.88167 3.8622 6.58317 3.86198 6.21517C3.86198 5.84698 4.16029 5.54867 4.52848 5.54867H6.37744Z"/></svg>다른 헤더 디자인 보기</button>
   <div class="actions">
-    <button type="button" class="btn secondary">종료</button>
-    <button type="button" class="btn primary">완료</button>
+    <button type="button" class="btn secondary">취소</button>
+    <button type="button" class="btn primary">적용</button>
   </div>
 </header>
 
@@ -1715,6 +1718,8 @@
 
   <div class="depth is-hidden" id="depthLogo">
     <div class="depth-head"><button type="button" class="back-btn" data-back aria-label="뒤로"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M9.80667 4.47333C10.0667 4.73333 10.0667 5.15333 9.80667 5.41333L7.22 8L9.80667 10.5867C10.0667 10.8467 10.0667 11.2667 9.80667 11.5267C9.54667 11.7867 9.12667 11.7867 8.86667 11.5267L5.80667 8.46667C5.54667 8.20667 5.54667 7.78667 5.80667 7.52667L8.86667 4.46667C9.12 4.21333 9.54667 4.21333 9.80667 4.47333Z"/></svg></button><h2>로고</h2></div>
+    <div class="logo-body">
+    <p class="logo-desc">로고 뒤 배경이 밝으면 어두운 색상 로고, 어두우면 밝은 색상 로고가 쓰여요.</p>
     <div class="logo-list">
       <div class="logo-slot" data-tone="light">
         <p class="logo-slot-title">밝은 색상 로고</p>
@@ -1722,8 +1727,9 @@
           <div class="logo-img">
             <img alt="밝은 색상 로고">
             <button type="button" class="logo-edit" data-logo-pick aria-label="밝은 색상 로고 변경"><svg viewBox="0 0 14 14" aria-hidden="true"><path fill="#fff" d="M1.6283 11.3348C1.63534 11.9046 2.0955 12.3648 2.66525 12.3718L4.85035 12.3988C5.1333 12.4023 5.40568 12.2914 5.60578 12.0913L12.1676 5.52949C12.5777 5.11944 12.5777 4.45462 12.1676 4.04457L9.95552 1.83248C9.54547 1.42243 8.88065 1.42243 8.4706 1.83249L1.90877 8.39432C1.70867 8.59441 1.59781 8.8668 1.60131 9.14975L1.6283 11.3348ZM2.67678 11.4385C2.61347 11.4378 2.56234 11.3866 2.56156 11.3233L2.53457 9.13822C2.53418 9.10678 2.5465 9.07652 2.56873 9.05428L6.96963 4.65339L9.34671 7.03046L4.94581 11.4314C4.92358 11.4536 4.89331 11.4659 4.86187 11.4655L2.67678 11.4385ZM10.0067 6.3705L7.62959 3.99342L9.13056 2.49245C9.17612 2.44689 9.24999 2.44689 9.29555 2.49245L11.5076 4.70454C11.5532 4.7501 11.5532 4.82397 11.5076 4.86953L10.0067 6.3705Z"/></svg></button>
-            <button type="button" class="logo-empty" data-logo-pick><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg><span>로고 업로드</span></button>
+            <button type="button" class="logo-empty" data-logo-pick><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M10.5003 3.99708C10.5003 3.62889 10.2018 3.33041 9.83359 3.33041C9.4654 3.33041 9.16692 3.62889 9.16692 3.99708V9.16374L4.00033 9.16374C3.63214 9.16374 3.33367 9.46222 3.33367 9.83041C3.33367 10.1986 3.63214 10.4971 4.00033 10.4971H9.16692V16C9.16692 16.3682 9.4654 16.6667 9.83359 16.6667C10.2018 16.6667 10.5003 16.3682 10.5003 16V10.4971H15.9999C16.3681 10.4971 16.6666 10.1986 16.6666 9.83041C16.6666 9.46222 16.3681 9.16374 15.9999 9.16374H10.5003V3.99708Z"/></svg><span>로고 업로드</span></button>
           </div>
+          <p class="logo-hint">흰색 또는 밝은색 로고를 등록하세요</p>
           <div class="logo-meta">
             <div class="txt"><b data-logo-name></b><small data-logo-size></small></div>
             <div class="btns">
@@ -1739,8 +1745,9 @@
           <div class="logo-img">
             <img alt="어두운 색상 로고">
             <button type="button" class="logo-edit" data-logo-pick aria-label="어두운 색상 로고 변경"><svg viewBox="0 0 14 14" aria-hidden="true"><path fill="#fff" d="M1.6283 11.3348C1.63534 11.9046 2.0955 12.3648 2.66525 12.3718L4.85035 12.3988C5.1333 12.4023 5.40568 12.2914 5.60578 12.0913L12.1676 5.52949C12.5777 5.11944 12.5777 4.45462 12.1676 4.04457L9.95552 1.83248C9.54547 1.42243 8.88065 1.42243 8.4706 1.83249L1.90877 8.39432C1.70867 8.59441 1.59781 8.8668 1.60131 9.14975L1.6283 11.3348ZM2.67678 11.4385C2.61347 11.4378 2.56234 11.3866 2.56156 11.3233L2.53457 9.13822C2.53418 9.10678 2.5465 9.07652 2.56873 9.05428L6.96963 4.65339L9.34671 7.03046L4.94581 11.4314C4.92358 11.4536 4.89331 11.4659 4.86187 11.4655L2.67678 11.4385ZM10.0067 6.3705L7.62959 3.99342L9.13056 2.49245C9.17612 2.44689 9.24999 2.44689 9.29555 2.49245L11.5076 4.70454C11.5532 4.7501 11.5532 4.82397 11.5076 4.86953L10.0067 6.3705Z"/></svg></button>
-            <button type="button" class="logo-empty" data-logo-pick><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg><span>로고 업로드</span></button>
+            <button type="button" class="logo-empty" data-logo-pick><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M10.5003 3.99708C10.5003 3.62889 10.2018 3.33041 9.83359 3.33041C9.4654 3.33041 9.16692 3.62889 9.16692 3.99708V9.16374L4.00033 9.16374C3.63214 9.16374 3.33367 9.46222 3.33367 9.83041C3.33367 10.1986 3.63214 10.4971 4.00033 10.4971H9.16692V16C9.16692 16.3682 9.4654 16.6667 9.83359 16.6667C10.2018 16.6667 10.5003 16.3682 10.5003 16V10.4971H15.9999C16.3681 10.4971 16.6666 10.1986 16.6666 9.83041C16.6666 9.46222 16.3681 9.16374 15.9999 9.16374H10.5003V3.99708Z"/></svg><span>로고 업로드</span></button>
           </div>
+          <p class="logo-hint">검정색 또는 어두운 로고를 등록하세요</p>
           <div class="logo-meta">
             <div class="txt"><b data-logo-name></b><small data-logo-size></small></div>
             <div class="btns">
@@ -1750,6 +1757,7 @@
           </div>
         </div>
       </div>
+    </div>
     </div>
     <input type="file" id="logoFile" accept="image/*" hidden>
   </div>
@@ -3352,9 +3360,8 @@ function syncLogo() {
     const f = state.logoFiles[slot.dataset.tone];
     slot.classList.toggle('has-img', !!f);
     if (f) slot.querySelector('.logo-img img').src = f.src;
-    slot.querySelector('[data-logo-name]').textContent = f ? f.name : '등록된 로고가 없어요';
-    slot.querySelector('[data-logo-size]').textContent = f ? f.size : '기본 로고가 표시돼요';
-    slot.querySelector('[data-logo-change]').textContent = f ? '변경' : '업로드';
+    slot.querySelector('[data-logo-name]').textContent = f ? f.name : '';
+    slot.querySelector('[data-logo-size]').textContent = f ? f.size : '';
   });
 }
 document.getElementById('depthLogo').addEventListener('click', e => {
@@ -3366,7 +3373,7 @@ document.getElementById('depthLogo').addEventListener('click', e => {
     if (f && f.src.startsWith('blob:')) URL.revokeObjectURL(f.src);
     state.logoFiles[slot.dataset.tone] = null;
     syncLogo(); renderAll();
-    slot.querySelector('[data-logo-change]').focus();
+    slot.querySelector('.logo-empty').focus();
   }
 });
 logoFile.addEventListener('change', () => {
