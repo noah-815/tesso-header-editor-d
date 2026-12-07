@@ -465,7 +465,7 @@
   .logo-hint { margin: 0; height: 56px; padding: 0 11px 0 15px; display: flex; align-items: center; justify-content: center; font: 400 11px/14px Pretendard, sans-serif; color: #414e61; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .logo-meta { display: flex; align-items: center; gap: 12px; padding: 11px 11px 11px 15px; }
   .logo-meta .txt { flex: 1 0 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; white-space: nowrap; }
-  .logo-meta .txt b { font: 600 12px/18px Pretendard, sans-serif; color: #000; overflow: hidden; text-overflow: ellipsis; }
+  .logo-meta .txt b { font: 400 12px/18px Pretendard, sans-serif; color: #000; overflow: hidden; text-overflow: ellipsis; }
   .logo-meta .txt small { font: 400 11px/14px Pretendard, sans-serif; color: #99a0aa; overflow: hidden; text-overflow: ellipsis; }
   .logo-meta .btns { display: flex; gap: 8px; flex: none; }
   .logo-btn {
@@ -2517,8 +2517,8 @@ const state = {
   mediaSide: 'dark', // C1 › 헤더 겹침 toggle: which 미디어 위 colours are listed
   overlap: { 'home-dark': true, 'home-light': true, 'sub': false }, // 헤더 표시, per page
   tone: { 'home-dark': 'auto', 'home-light': 'auto', 'sub': 'auto' }, // 헤더 표시 › 일반 컬러: auto · dark · light
-  // 로고 depth: uploaded logo per tone (null → built-in logo, tinted by 로고 컬러)
-  logoFiles: { light: { src: 'assets/logo/logo-light.png', name: 'logo-light.png', size: '11 KB' }, dark: { src: 'assets/logo/logo-dark.png', name: 'logo-dark.png', size: '12 KB' } },
+  // 로고 depth: uploaded logo per tone; starts empty (null → the header's logo spot stays empty)
+  logoFiles: { light: null, dark: null },
   logoOv: { 'home-dark': 'auto', 'home-light': 'auto', 'sub': 'auto' }, // 헤더 표시 › 로고 컬러: auto · light · dark
 };
 for (const r of ROLES) if (r.key) state.colors[r.key] = roleDefault(r, state.desk);
@@ -2576,11 +2576,11 @@ function tokenVars() {
     '--header-search-placeholder-text': `color-mix(in srgb, ${c.input} 50%, transparent)`,
   });
   vars['--logo-media-color'] = mediaLogo() === 'light' ? '#ffffff' : '#1a1a1a';
-  // 로고 depth: an uploaded logo per tone replaces the built-in (colour-masked) one
+  // 로고 depth: the uploaded logo for the tone; none uploaded → the logo spot stays empty (keeps its space)
   const logoVars = (tone, pre) => {
     const f = state.logoFiles[tone];
-    vars[`--${pre}-bg`] = f ? `url("${f.src}") center / contain no-repeat` : `var(--${pre}-color)`;
-    vars[`--${pre}-mask`] = f ? 'linear-gradient(#000, #000)' : 'var(--logo)';
+    vars[`--${pre}-bg`] = f ? `url("${f.src}") center / contain no-repeat` : 'transparent';
+    vars[`--${pre}-mask`] = 'linear-gradient(#000, #000)';
   };
   logoVars(state.logo, 'logo'); logoVars(mediaLogo(), 'logo-media');
   return vars;
