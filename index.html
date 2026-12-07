@@ -58,9 +58,9 @@
   /* colour-menu controls in the preview toolbar only show while the 컬러 depth is open */
   body:not([data-depth="depthColor"]) [data-in-color] { display: none !important; }
   /* prototype-only: compare the two ways of showing what is being edited */
-  .version-switch { display: flex; gap: 2px; margin-left: 20px; padding: 3px; border-radius: 8px; background: #f1f2f4; }
+  .version-switch { display: flex; gap: 2px; margin-left: 12px; flex: none; padding: 3px; border-radius: 8px; background: #f1f2f4; }
   .version-switch button {
-    border: 0; border-radius: 6px; padding: 6px 12px; background: transparent; cursor: pointer;
+    border: 0; border-radius: 6px; padding: 6px 10px; background: transparent; cursor: pointer;
     font: 500 12.5px/1 Pretendard, sans-serif; color: var(--ui-sub); white-space: nowrap;
   }
   .version-switch button[aria-pressed="true"] { background: #1b4efe; color: #fff; }
@@ -243,6 +243,16 @@
   .swatch:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
 
   /* colour picker — Figma menu/color/custom (6870:297859) */
+  /* 편집 중인 컬러가 쓰이는 영역: boxes drawn over the preview while a swatch's picker is open */
+  .hl-layer { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
+  .hl-box {
+    position: fixed; border-radius: 3px; box-sizing: border-box;
+    border: 2px solid #1b4efe; background: none;
+    box-shadow: 0 0 0 1px rgba(255,255,255,.9);
+    animation: hlIn .18s ease-out;
+  }
+  @keyframes hlIn { from { opacity: 0; } to { opacity: 1; } }
+  .frame.is-probing, .frame.is-probing *, .frame.is-probing *::before, .frame.is-probing *::after { transition: none !important; }
   .cpick {
     position: fixed; z-index: 50; width: 238px; padding: 1px; background: #fff;
     border: 1px solid rgba(51,62,76,.1); border-radius: 12px; box-shadow: 0 4px 10px rgba(65,78,97,.08), 0 12px 32px rgba(65,78,97,.12);
@@ -534,6 +544,28 @@
   .pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
   .pane.desktop, .pane.mobile { flex: none; }
   .pane[hidden] { display: none; }
+  /* 현재 헤더 상태 태그: editor-only, above each preview frame (never inside the header) */
+  .pane { position: relative; }
+  .ptag-row { position: absolute; left: 0; bottom: calc(100% + 5px); display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; max-width: 100%; z-index: 3; }
+  .ptag {
+    display: inline-flex; align-items: center; gap: 5px; padding: 2px 6px; border: 1px solid rgba(51,62,76,.14); border-radius: 4px;
+    background: #fff; color: #414e61; font: 500 11px/14px Pretendard, sans-serif; white-space: nowrap; cursor: pointer;
+    transition: opacity .15s ease, background-color .15s ease;
+  }
+  .ptag:hover { background: #f4f5f7; }
+  .ptag:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 1px; }
+  .ptag.is-off { opacity: .6; }
+  .ptag.is-new { animation: ptagIn .15s ease; }
+  @keyframes ptagIn { from { opacity: 0; } }
+  .ptag-ov {
+    position: absolute; right: 8px; bottom: 8px; z-index: 60; padding: 3px 6px; border-radius: 4px; pointer-events: none;
+    background: rgba(255,255,255,.92); color: #414e61; font: 500 11px/14px Pretendard, sans-serif; white-space: nowrap;
+    box-shadow: 0 1px 4px rgba(0,0,0,.12); opacity: 0; transition: opacity .15s ease;
+  }
+  .ptag-ov.is-on { opacity: 1; }
+  /* only while the 색상 menu is open */
+  body:not([data-depth="depthColor"]) :is(.ptag-row, .ptag-ov), body.no-ptags :is(.ptag-row, .ptag-ov) { display: none; }
+  @media (prefers-reduced-motion: reduce) { .ptag, .ptag-ov { transition: none; } .ptag.is-new { animation: none; } }
   .pane-label {
     display: flex; align-items: center; justify-content: flex-end; gap: 8px;
     font-size: 12px; margin-bottom: 8px; min-height: 22px;
@@ -563,7 +595,47 @@
   .logo-box { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--ui-line); border-radius: 8px; }
   .logo-box .logo-row { margin-top: 0; padding-top: 0; border-top: 0; }
   .logo-box .hint { margin-top: 6px; }
+  /* Figma color/logoBox (4334:18131) */
+  .logo-box { padding: 12px 14px 16px; border-color: rgba(51,62,76,.1); }
+  .logo-box .logo-row > span { font-size: 12px; line-height: 18px; font-weight: 600; color: #000; }
+  .logo-box .hint { font-size: 11px; line-height: 14px; color: #667080; }
+  .logo-box .seg.logo-seg { background: #eff1f4; padding: 2px; gap: 2px; border-radius: 8px; }
+  .logo-box .seg.logo-seg button { padding: 5px 8px; border-radius: 6px; font-size: 11px; line-height: 14px; font-weight: 400; color: #667080; }
+  .logo-box .seg.logo-seg button[aria-pressed="true"] { background: #fff; color: #000; font-weight: 500; box-shadow: 0 1px 1px rgba(0,0,0,.08); }
   .item-group h3 { margin: 0; font-size: 12.5px; font-weight: 600; }
+  /* A안 (default): tabs split 일반 헤더 / 미디어 위 헤더 colours */
+  .color-tabs { display: flex; gap: 16px; padding: 0 20px; background: #fff; border-bottom: 1px solid rgba(51,62,76,.1); }
+  .color-tabs[hidden], .ctab-desc[hidden] { display: none; }
+  .color-tabs button {
+    flex: 1 0 0; min-width: 0; padding: 13px 0; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; background: none; cursor: pointer;
+    font: 400 12px/18px Pretendard, sans-serif; color: #667080;
+  }
+  .color-tabs button[aria-selected="true"] { font-weight: 500; color: #000; border-bottom-color: #000; }
+  .color-tabs button:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: -2px; }
+  .ctab-desc { margin: 0; padding: 20px 20px 0; font: 400 12px/18px Pretendard, sans-serif; color: #414e61; white-space: pre-line; }
+  body.has-ctabs[data-ctab="normal"] #depthColor .group { padding-top: 20px; }
+  /* group header: Figma color/groupHeader */
+  body.has-ctabs .item-group h3 { font-size: 12px; line-height: 18px; font-weight: 600; color: #000; }
+  body.has-ctabs .item-group > p { margin: 3px 0 12px; font-size: 11px; line-height: 14px; color: #667080; }
+  /* media surface: Figma color/mediaSurface (dark) */
+  body.has-ctabs .item-group.is-media .media-surface { margin: 0; padding: 8px 8px 4px; border-radius: 12px; }
+  body.has-ctabs .media-surface[data-tone="dark"] { background: #181d25; }
+  body.has-ctabs .media-surface[data-tone="dark"] .media-seg { background: rgba(255,255,255,.16); padding: 3px; margin-bottom: 4px; }
+  body.has-ctabs .media-surface .media-seg button { padding: 6px 8px; border-radius: 6px; font-size: 12px; line-height: 18px; font-weight: 400; }
+  body.has-ctabs .media-surface[data-tone="dark"] .media-seg button { color: rgba(255,255,255,.8); }
+  body.has-ctabs .media-surface .media-seg button[aria-pressed="true"] { background: #fff; color: #000; font-weight: 600; box-shadow: 0 1px 1px rgba(0,0,0,.08); }
+  body.has-ctabs .media-surface[data-tone="dark"] .swatch { border-color: rgba(255,255,255,.16); }
+  body.has-ctabs .media-surface[data-tone="dark"] .dev { background: rgba(255,255,255,.16); color: rgba(255,255,255,.8); }
+  .ctab-desc b { font-weight: 600; }
+  body.has-ctabs #depthColor .group { padding-top: 16px; }
+  body.has-ctabs[data-ctab="normal"] .item-group.is-media,
+  body.has-ctabs[data-ctab="media"] .item-group:not(.is-media),
+  body.has-ctabs[data-ctab="media"] #logoBox { display: none; }
+  body.has-ctabs .item-group.is-media::after { display: none; }
+  body.has-ctabs .item-group.is-media > :is(h3, p) { display: none; }
+  body.has-ctabs[data-ctab="media"] #depthColor .group { padding-top: 16px; }
+  body.has-ctabs .item-group.is-media .media-surface { margin-top: 0; }
+  body.has-ctabs .item-group.is-header { margin-top: 0; }
   .item-group > p { margin: 3px 0 8px; font-size: 11.5px; color: var(--ui-sub); line-height: 1.5; }
   .item-group[hidden], .citem[hidden] { display: none; }
   .citem { display: flex; align-items: center; gap: 10px; min-height: 38px; }
@@ -1118,6 +1190,8 @@
   .hero-content p { margin: 0; font-family: Pretendard, sans-serif; font-size: 14px; line-height: 20px; text-transform: capitalize; }
   .hero-content h2 { margin: 0; font-family: Inter, sans-serif; font-weight: 600; font-size: 48px; line-height: 58px; letter-spacing: -0.2px; text-transform: capitalize; }
   .hero-dots { display: none; }
+  .page-shot { display: block; width: 100%; height: auto; }
+  .frame.m .shot-d, .frame:not(.m) .shot-m { display: none; }
   .m .hero { min-height: 0; padding: 72px 20px; }
   .m .hero-content { width: 100%; gap: 8px; }
   .m .hero-content h2 { font-weight: 700; font-size: 40px; line-height: 50px; text-transform: none; }
@@ -1687,9 +1761,9 @@
   <h1>헤더 편집</h1>
   <span class="divider" aria-hidden="true"></span>
   <button type="button" class="text-btn" id="openDesigns" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M13.0563 13.5394C12.9787 13.2496 13.2936 12.9934 13.5828 13.1113L18.2476 15.0164C18.5288 15.1312 18.4904 15.5216 18.1898 15.6024L16.0365 16.1794C15.9595 16.2 15.8876 16.2363 15.8265 16.286C15.7653 16.3357 15.7158 16.3975 15.6825 16.4666L14.8971 18.0926C14.7639 18.3686 14.3438 18.3442 14.2664 18.056L13.0563 13.5394ZM17.5868 3.34001C18.0069 3.38278 18.3346 3.73787 18.3346 4.16927V14.2547L17.0016 13.7111V11.4748H3.00098V15.3363H12.7406L13.0978 16.6693H2.5013C2.04107 16.6693 1.66797 16.2962 1.66797 15.8359V4.16927C1.66797 3.70903 2.04106 3.33594 2.5013 3.33594H17.5013L17.5868 3.34001ZM3.00098 10.1418H17.0016V4.66895H3.00098V10.1418ZM6.37744 5.54867C6.74563 5.54867 7.04395 5.84698 7.04395 6.21517C7.04373 6.58317 6.7455 6.88167 6.37744 6.88167H4.52848C4.16043 6.88167 3.8622 6.58317 3.86198 6.21517C3.86198 5.84698 4.16029 5.54867 4.52848 5.54867H6.37744Z"/></svg>다른 헤더 디자인 보기</button>
-  <div class="version-switch" id="versionSwitch" role="group" aria-label="프로토타입 버전">
-    <button type="button" data-ver="plain" aria-pressed="false">보기 토글 없음</button>
-    <button type="button" data-ver="toggle" aria-pressed="true">보기 토글 있음</button>
+  <div class="version-switch" id="planSwitch" role="group" aria-label="프로토타입: 컬러 화면 안">
+    <button type="button" data-plan="tabs" aria-pressed="true" title="일반 헤더 · 미디어 위 헤더를 탭으로 나눠요">A안 · 탭</button>
+    <button type="button" data-plan="list" aria-pressed="false" title="한 목록에 헤더 겹침 · 헤더 컬러를 함께 보여줘요">B안 · 목록</button>
   </div>
   <div class="actions">
     <div class="history" role="group" aria-label="실행 기록">
@@ -1792,7 +1866,13 @@
   </div>
 
   <div class="depth is-hidden" id="depthColor">
-  <div class="depth-head"><button type="button" class="back-btn" data-back aria-label="뒤로"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M9.80667 4.47333C10.0667 4.73333 10.0667 5.15333 9.80667 5.41333L7.22 8L9.80667 10.5867C10.0667 10.8467 10.0667 11.2667 9.80667 11.5267C9.54667 11.7867 9.12667 11.7867 8.86667 11.5267L5.80667 8.46667C5.54667 8.20667 5.54667 7.78667 5.80667 7.52667L8.86667 4.46667C9.12 4.21333 9.54667 4.21333 9.80667 4.47333Z"/></svg></button><h2>컬러</h2></div>
+  <div class="depth-head"><button type="button" class="back-btn" data-back aria-label="뒤로"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M9.80667 4.47333C10.0667 4.73333 10.0667 5.15333 9.80667 5.41333L7.22 8L9.80667 10.5867C10.0667 10.8467 10.0667 11.2667 9.80667 11.5267C9.54667 11.7867 9.12667 11.7867 8.86667 11.5267L5.80667 8.46667C5.54667 8.20667 5.54667 7.78667 5.80667 7.52667L8.86667 4.46667C9.12 4.21333 9.54667 4.21333 9.80667 4.47333Z"/></svg></button><h2>색상</h2></div>
+  <!-- A안 (default): 일반 헤더 / 미디어 위 헤더 tabs (Figma 4339:216012), only for headers that can overlap -->
+  <div class="color-tabs" id="colorTabs" role="tablist" aria-label="컬러 구분" hidden>
+    <button type="button" role="tab" data-ctab="normal" aria-selected="true">일반 헤더</button>
+    <button type="button" role="tab" data-ctab="media" aria-selected="false">미디어 위 헤더</button>
+  </div>
+  <p class="ctab-desc" id="colorTabDesc" hidden></p>
 
   <section class="group">
     <div id="items"></div>
@@ -1805,7 +1885,7 @@
         <button type="button" data-logo="dark">어두운</button>
       </div>
     </div>
-    <p class="hint">로고는 <a class="text-link" href="#" onclick="return false">브랜드 가이드</a>에서 설정 가능해요.</p>
+    <p class="hint">로고는 <a class="text-link" href="#" id="toLogoMenu">로고 메뉴</a>에서 바꿀 수 있어요.</p>
     </div>
   </section>
 
@@ -1823,9 +1903,9 @@
       <div class="tools-left">
       <label class="tool-select"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3.03625 6.86577L3.03623 13.1653H6.19579V11.1065C6.19579 10.3333 6.82259 9.70652 7.59579 9.70652H8.40378C9.17698 9.70652 9.80378 10.3333 9.80378 11.1065V13.1653H12.9634V6.86577L7.99983 2.94449L3.03625 6.86577ZM7.58656 1.91161C7.82884 1.72021 8.17083 1.72021 8.4131 1.91161L13.7767 6.14889C13.9367 6.27532 14.0301 6.46805 14.0301 6.67201V13.5653C14.0301 13.9335 13.7316 14.2319 13.3634 14.2319H9.40378C9.03559 14.2319 8.73711 13.9335 8.73711 13.5653V11.1065C8.73711 10.9224 8.58787 10.7732 8.40378 10.7732H7.59579C7.4117 10.7732 7.26246 10.9224 7.26246 11.1065V13.5653C7.26246 13.9335 6.96398 14.2319 6.59579 14.2319H2.63623C2.26804 14.2319 1.96956 13.9335 1.96957 13.5653L1.96958 6.67201C1.96958 6.46805 2.06294 6.27532 2.22298 6.14889L7.58656 1.91161Z"/></svg>
         <select id="page" autocomplete="off" aria-label="미리보기 페이지">
-          <option value="home-dark">Main · 어두운 히어로</option>
-          <option value="home-light">Main · 밝은 히어로</option>
-          <option value="sub">Sub · 히어로 없음</option>
+          <option value="home-dark">Main</option>
+          <option value="home-light">Shop</option>
+          <option value="sub">상품 상세</option>
         </select><svg class="caret" viewBox="0 0 14 14" aria-hidden="true"><path fill="currentColor" d="M9.26333 5.41917L7 7.6825L4.73667 5.41917C4.50917 5.19167 4.14167 5.19167 3.91417 5.41917C3.68667 5.64667 3.68667 6.01417 3.91417 6.24167L6.59167 8.91917C6.81917 9.14667 7.18667 9.14667 7.41417 8.91917L10.0917 6.24167C10.3192 6.01417 10.3192 5.64667 10.0917 5.41917C9.86417 5.1975 9.49083 5.19167 9.26333 5.41917Z"/></svg>
       </label>
       <div class="view-seg" id="viewSeg" role="group" aria-label="미리보기 화면">
@@ -2213,7 +2293,7 @@ const ITEMS = [
   { key: 'productName', token: 'header-search/product-name', label: '상품명', on: on({ A: 'pc', B: 'pc', F: 'pc' }, {}, null, null, PC11), view: 'search' },
   { key: 'productPrice', token: 'header-search/product-price', label: '판매가', on: on({ A: 'pc', B: 'pc', F: 'pc' }, {}, null, null, PC11), view: 'search' },
   { key: 'productPriceOriginal', token: 'header-search/product-price-original', label: '원가', on: on({ A: 'pc', B: 'pc', F: 'pc' }, {}, null, null, PC11), view: 'search' },
-  { group: 'backdrop', desc: () => state.desk !== '01' ? '메뉴나 검색을 펼쳤을 때 뒤쪽 화면을 덮는 컬러예요.' : '메뉴를 펼쳤을 때 뒤쪽 화면을 덮는 컬러예요.' },
+  { group: '메뉴 펼쳤을 때 뒤 화면', desc: () => state.desk !== '01' ? '메뉴나 검색을 펼쳤을 때 뒤쪽 화면을 덮는 컬러예요.' : '메뉴를 펼쳤을 때 뒤쪽 화면을 덮는 컬러예요.' },
   { key: 'backdrop', token: 'header-backdrop/default', label: '오버레이', on: on({ A: 'pc', B: 'pc', F: 'pc' }, { A: 'pc', B: 'pc', F: 'pc', I: 'both' }, 'both', 'both', { G: 'pc', I: 'both' }), view: 'menu', screensBy: { '05': ['menu', 'search'], '08': ['menu', 'search'], '09': ['menu', 'search'], '11': ['menu', 'search'], '12': ['menu', 'search'], '13': ['menu', 'search'] } },
 ];
 // Set 12 (O · P) · 13 (Q · R) · 14 (S): Figma "유저 컬러 편집 항목 · Set 12 / 13 / 14 페어링별"
@@ -2367,7 +2447,7 @@ const ROLES = [
     inc: { '*': '검색창 선', '03': '하단선', '07': '하단선, 검색창 선', '12': '메뉴 구분선, 검색창 선' } },
 
 
-  { group: 'backdrop', desc: () => ['01', '03'].includes(state.desk) ? (state.desk === '03' ? '검색을 펼쳤을 때 뒤쪽 화면을 덮는 컬러예요.' : '메뉴를 펼쳤을 때 뒤쪽 화면을 덮는 컬러예요.') : '메뉴나 검색을 펼쳤을 때 뒤쪽 화면을 덮는 컬러예요.' },
+  { group: '메뉴 펼쳤을 때 뒤 화면', desc: () => ['01', '03'].includes(state.desk) ? (state.desk === '03' ? '검색을 펼쳤을 때 뒤쪽 화면을 덮는 컬러예요.' : '메뉴를 펼쳤을 때 뒤쪽 화면을 덮는 컬러예요.') : '메뉴나 검색을 펼쳤을 때 뒤쪽 화면을 덮는 컬러예요.' },
   { key: 'rBackdrop', token: 'header-backdrop/default', label: '오버레이', on: ON.backdrop, view: 'menu', viewBy: { '03': 'search' }, to: { '*': ['backdrop'] } },
 ];
 // 자동 계산: shown under the list, per desktop header (Figma row "auto · 역할에서 파생")
@@ -2553,8 +2633,11 @@ const state = {
   mediaSide: 'dark', // C1 › 헤더 겹침 toggle: which 미디어 위 colours are listed
   overlap: { 'home-dark': true, 'home-light': true, 'sub': false }, // 헤더 표시, per page
   tone: { 'home-dark': 'auto', 'home-light': 'auto', 'sub': 'auto' }, // 헤더 표시 › 일반 컬러: auto · dark · light
-  // 로고 depth: uploaded logo per tone; starts empty (null → the header's logo spot stays empty)
-  logoFiles: { light: null, dark: null },
+  // 로고 depth: uploaded logo per tone
+  logoFiles: { // starts with both logos uploaded; 삭제 empties a slot (null → the header's logo spot stays empty)
+    light: { src: 'assets/logo/logo-light.png', name: 'logo-light.png', size: '11 KB' },
+    dark: { src: 'assets/logo/logo-dark.png', name: 'logo-dark.png', size: '12 KB' },
+  },
   logoOv: { 'home-dark': 'auto', 'home-light': 'auto', 'sub': 'auto' }, // 헤더 표시 › 로고 컬러: auto · light · dark
 };
 for (const r of ROLES) if (r.key) state.colors[r.key] = roleDefault(r, state.desk);
@@ -2623,9 +2706,10 @@ function tokenVars() {
 }
 
 const PAGES = {
-  'home-dark':  { fullBleed: true,  hero: { src: 'assets/hero-dark.jpg',  tone: 'dark',  sub: 'Less, but better', title: 'Crafted for Better Experience' } },
-  'home-light': { fullBleed: true,  hero: { src: 'assets/hero-snow.jpg', tone: 'light', sub: '', title: '' } },
-  'sub':        { fullBleed: false },
+  // sample screens (Figma 4347:223248): Main (dark hero) · Shop (light hero) · 상품 상세 (no hero), one image per device
+  'home-dark':  { fullBleed: true,  hero: { tone: 'dark' },  shot: 'main' },
+  'home-light': { fullBleed: true,  hero: { tone: 'light' }, shot: 'shop' },
+  'sub':        { fullBleed: false, shot: 'pdp' },
 };
 
 function cards(n) {
@@ -2635,6 +2719,8 @@ function cards(n) {
 
 function pageHTML(key) {
   const p = PAGES[key];
+  if (p.shot) return `<img class="page-shot shot-d" src="assets/pages/${p.shot}-d.jpg" alt="" decoding="async">`
+    + `<img class="page-shot shot-m" src="assets/pages/${p.shot}-m.jpg" alt="" decoding="async">`;
   const hero = p.hero ? `
     <section class="hero" data-tone="${p.hero.tone}">
       <img src="${p.hero.src}" alt="">
@@ -2944,15 +3030,8 @@ function setViewMode(mode) {
   fitStage();
 }
 viewSeg.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setViewMode(b.dataset.vm); });
-document.getElementById('versionSwitch').addEventListener('click', e => {
-  const b = e.target.closest('button');
-  if (!b) return;
-  document.querySelectorAll('#versionSwitch button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-  viewSeg.hidden = b.dataset.ver !== 'toggle';
-  setViewMode('both');
-});
 
-function renderAll() { panes.forEach(p => p.render()); histQueue(); }
+function renderAll() { panes.forEach(p => p.render()); histQueue(); scheduleTags(); }
 function setPageAll() { panes.forEach(p => { p.setPage(); p.setView(state.view); }); }
 
 // preview state, driven by "컬러 수정 중인 화면 자동 보기"
@@ -2999,6 +3078,7 @@ itemsEl.innerHTML = ROLES.reduce((html, r) => {
 }, '') + '</div>';
 // 로고 컬러 (겹치기 off) sits at the bottom of 헤더, in its own outlined box
 itemsEl.querySelector(`.item-group[data-group="${ROLES.findIndex(r => r.group === '헤더')}"]`).appendChild(document.getElementById('logoBox'));
+itemsEl.querySelector(`.item-group[data-group="${ROLES.findIndex(r => r.group === '헤더')}"]`).classList.add('is-header');
 // 헤더 겹침: the toggle and its items go in one surface, painted like the tone picked
 {
   const g = itemsEl.querySelector('.item-group.is-media'), surface = document.createElement('div');
@@ -3134,12 +3214,97 @@ function openPicker(key, btn) {
   cp.el.style.left = (document.querySelector('.editor').getBoundingClientRect().right + 8) + 'px';
   cp.el.style.top = clamp(r.top - 12, 8, innerHeight - h - 8) + 'px';
   autoShow(key);
+  hlShow(key);
 }
 function closePicker() {
   if (cp.el.hidden) return;
   cp.el.hidden = true;
   document.querySelectorAll('.swatch[aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded', 'false'));
   cp.key = null; cp.obj = null;
+  hlHide();
+}
+
+/* ── 편집 대상 표시: which preview elements a colour item paints ──
+   probe: swap the item's colour for a test value, see which elements' computed colours change, put it back
+   (same frame, no paint in between). An inherited colour (text, icon fill) counts only where it is drawn:
+   an element with its own text, or an svg icon. Boxes follow the elements every frame while the picker is open. */
+// border · outline colours default to currentColor, so they count only where a line is actually drawn
+const HL_OWN = ['background-color', 'background-image', 'box-shadow'];
+const HL_INH = ['color', 'fill', 'stroke', '-webkit-text-fill-color'];
+const hlLines = cs => ['top', 'right', 'bottom', 'left'].map(s => parseFloat(cs.getPropertyValue(`border-${s}-width`)) > 0 ? cs.getPropertyValue(`border-${s}-color`) : '')
+  .concat(cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0 ? cs.outlineColor : '').join('|');
+const hlLayer = document.createElement('div');
+hlLayer.className = 'hl-layer'; hlLayer.setAttribute('aria-hidden', 'true');
+document.body.appendChild(hlLayer);
+let hl = null; // { key, targets: [{ el, frame }], raf, timer }
+const hlSig = (el, props) => {
+  const cs = getComputedStyle(el);
+  let out = props.map(p => cs.getPropertyValue(p)).join('|');
+  if (props === HL_OWN) {
+    out += '|' + hlLines(cs);
+    for (const ps of ['::before', '::after']) {
+      const c = getComputedStyle(el, ps);
+      if (c.content !== 'none' && c.content !== 'normal') out += '|' + [...HL_OWN, 'color'].map(p => c.getPropertyValue(p)).join('|') + '|' + hlLines(c);
+    }
+  }
+  return out;
+};
+const hasOwnText = el => [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())
+  || (el.tagName === 'INPUT' && (el.value || el.placeholder));
+function hlProbe(key) {
+  const frames = panes.filter(p => !p.node.hidden).map(p => p.node.querySelector('.frame'));
+  frames.forEach(f => f.classList.add('is-probing'));
+  const els = frames.flatMap(f => [f, ...f.querySelectorAll('*')].map(el => ({ el, frame: f })));
+  const base = els.map(({ el }) => [hlSig(el, HL_OWN), hlSig(el, HL_INH)]);
+  const orig = state.colors[key];
+  state.colors[key] = /^#?ff00ff/i.test(orig) ? '#00ff00' : '#ff00ff';
+  panes.forEach(p => p.render());
+  const found = new Set(), targets = [];
+  els.forEach(({ el, frame }, i) => {
+    let hit = hlSig(el, HL_OWN) !== base[i][0];
+    if (!hit && hlSig(el, HL_INH) !== base[i][1]) {
+      if (el instanceof SVGElement) el = el.ownerSVGElement || el; // the icon, not each path
+      hit = el instanceof SVGElement || hasOwnText(el);
+    }
+    if (hit && !found.has(el)) { found.add(el); targets.push({ el, frame }); }
+  });
+  state.colors[key] = orig;
+  panes.forEach(p => p.render());
+  frames.forEach(f => { getComputedStyle(f).color; f.classList.remove('is-probing'); });
+  // a box inside another highlighted box adds nothing
+  return targets.filter(t => !targets.some(o => o !== t && o.el !== t.frame && o.el.contains(t.el) && HL_OWN_HIT(o.el)));
+}
+// the outer box counts only when its own surface (not just inherited text) is the colour
+const HL_OWN_HIT = el => !(el instanceof SVGElement) && !hasOwnText(el);
+function hlDraw() {
+  if (!hl) return;
+  const boxes = [];
+  for (const { el, frame } of hl.targets) {
+    if (!el.isConnected || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    const r = el.getBoundingClientRect(), f = frame.getBoundingClientRect();
+    const x1 = Math.max(r.left, f.left), y1 = Math.max(r.top, f.top), x2 = Math.min(r.right, f.right), y2 = Math.min(r.bottom, f.bottom);
+    if (x2 - x1 < 2 || y2 - y1 < 2) continue;
+    // 3px clear of the element, then the 2px line: the element's own edge (구분선, 테두리) stays visible
+    // the search field gets 6px above and below
+    const o = 5, oy = el.closest('.sf') ? 8 : o;
+    boxes.push([x1 - o, y1 - oy, x2 - x1 + o * 2, y2 - y1 + oy * 2]);
+  }
+  while (hlLayer.children.length < boxes.length) hlLayer.appendChild(Object.assign(document.createElement('div'), { className: 'hl-box' }));
+  while (hlLayer.children.length > boxes.length) hlLayer.lastChild.remove();
+  boxes.forEach(([x, y, w, h], i) => Object.assign(hlLayer.children[i].style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }));
+  hl.raf = requestAnimationFrame(hlDraw);
+}
+function hlShow(key) {
+  hlHide();
+  hl = { key, targets: hlProbe(key) };
+  hlDraw();
+  // the preview may still be switching screens (menu · search open): probe again once it settles
+  hl.timer = setTimeout(() => { if (hl && hl.key === key) hl.targets = hlProbe(key); }, 450);
+}
+function hlHide() {
+  if (!hl) return;
+  cancelAnimationFrame(hl.raf); clearTimeout(hl.timer);
+  hl = null; hlLayer.replaceChildren();
 }
 function dragOn(el, onMove) {
   el.addEventListener('pointerdown', e => {
@@ -3216,6 +3381,7 @@ function syncEditor() {
     b.title = warn ? '잘 안 보이는 컬러가 있어요' : '';
   });
   itemsEl.querySelector('.media-surface').dataset.tone = state.mediaSide;
+  scheduleTags();
   const logoWarn = document.getElementById('logoWarn'), li = logoIssue();
   logoWarn.hidden = !li; logoWarn.dataset.tip = li || '';
   logoWarn.setAttribute('aria-label', li ? li.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() : '');
@@ -3332,6 +3498,7 @@ const displayWrap = document.getElementById('displayWrap');
 const displayBtn = document.getElementById('displayBtn');
 const displayPop = document.getElementById('displayPop');
 function syncDisplay() {
+  syncColorTabs();
   displayWrap.hidden = !DESKS[state.desk].overlap;
   // a page without a hero can't overlap: keep the button, dimmed, so the state stays visible
   displayBtn.disabled = !canOverlap();
@@ -3395,9 +3562,52 @@ document.addEventListener('keydown', e => {
 });
 
 /* ── Editor depths: menu list → 컬러 (others are placeholders) ── */
+/* ── A안 (default): 일반 헤더 / 미디어 위 헤더 tabs ──
+   only for a header that can overlap; a page shown with the header overlapped opens on 미디어 위 헤더.
+   The tab follows the page / overlap / design; picking one by hand holds until those change. */
+let colorPlan = 'tabs', colorTab = 'normal', ctabCtx = '';
+const CTAB_DESC = {
+  normal: '', // no description on 일반 헤더
+  media: '<b>페이지 맨 위 이미지·영상 위에 헤더가 겹쳐 있을 때 쓰는 컬러</b>예요.\n미디어 밝기에 따라 어두운 · 밝은 컬러 중 하나가 적용돼요.',
+};
+function syncColorTabs(force) {
+  const on = colorPlan === 'tabs' && DESKS[state.desk].overlap;
+  const ctx = [state.desk, state.page, overlaps()].join('|');
+  if (force || ctx !== ctabCtx) colorTab = overlaps() ? 'media' : 'normal';
+  ctabCtx = ctx;
+  document.body.classList.toggle('has-ctabs', on);
+  document.body.dataset.ctab = colorTab;
+  document.getElementById('colorTabs').hidden = !on;
+  const desc = document.getElementById('colorTabDesc');
+  desc.hidden = !on || !CTAB_DESC[colorTab]; desc.innerHTML = CTAB_DESC[colorTab];
+  document.querySelectorAll('#colorTabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.ctab === colorTab)));
+  scheduleTags();
+}
+document.getElementById('colorTabs').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || b.dataset.ctab === colorTab) return;
+  closePicker();
+  colorTab = b.dataset.ctab;
+  syncColorTabs();
+});
+document.getElementById('planSwitch').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  document.querySelectorAll('#planSwitch button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  colorPlan = b.dataset.plan;
+  closePicker();
+  syncColorTabs(true);
+});
+document.getElementById('toLogoMenu').addEventListener('click', e => {
+  e.preventDefault();
+  closePicker();
+  openDepth('depthLogo');
+});
 function openDepth(id, title) {
+  if (id === 'depthColor') syncColorTabs(true);
   document.querySelectorAll('.editor .depth').forEach(d => d.classList.toggle('is-hidden', d.id !== id));
   document.body.dataset.depth = id;
+  scheduleTags();
   if (title) document.getElementById('otherTitle').textContent = title;
   document.querySelector('.editor').scrollTop = 0;
 }
@@ -3445,6 +3655,68 @@ syncLogo();
 syncEditor();
 syncDisplay();
 setPageAll();
+
+/* ── 현재 헤더 상태 태그 (editor preview only) ──
+   reads what each preview actually draws: its header's on-media class (+ mediaTone) and whether its dim shows.
+   Desktop and mobile are read separately. In A안 (tabs) a tag that differs from the panel's tab · tone is faded. */
+var tagsReady = false, tagRaf = 0;
+const PTAG_LABEL = { normal: '일반 헤더', dark: '미디어 위 헤더 · 어두운 미디어 위', light: '미디어 위 헤더 · 밝은 미디어 위' };
+const PTAG_ARIA = { normal: '일반 헤더', dark: '미디어 위 헤더, 어두운 미디어 위', light: '미디어 위 헤더, 밝은 미디어 위' };
+// the dims that show for each look (same selectors as the preview CSS); Set 11 – 14 layout hides .dim
+const DIM_ON = '.frame:not(.m).is-dimmed .dim, .frame.m[data-pair="N"] .hdr.is-menu .m-dim, '
+  + '.frame.m:is([data-pair="L"], [data-pair="M"]) .hdr.is-menu:not(.is-search) .m-dim, .frame.m[data-pair="I"] .hdr.is-menu:not(.is-search) .m-dim';
+const paneTagState = pane => pane.node.querySelector('.hdr').classList.contains('on-media') ? mediaTone() : 'normal';
+const panelTagState = () => document.body.dataset.depth === 'depthColor' && document.body.classList.contains('has-ctabs')
+  ? (colorTab === 'media' ? state.mediaSide : 'normal') : null;
+function scheduleTags() {
+  if (!tagsReady || tagRaf) return;
+  tagRaf = 1; // batched to the end of the current task (MutationObserver / render calls)
+  queueMicrotask(() => { tagRaf = 0; updateTags(); });
+}
+function updateTags() {
+  // a header that can't overlap is always 일반 헤더: no tags
+  document.body.classList.toggle('no-ptags', !DESKS[state.desk].overlap);
+  const want = panelTagState();
+  panes.forEach(pane => {
+    const t = pane.tag, s = paneTagState(pane);
+    if (t.btn.dataset.s !== s) {
+      t.btn.dataset.s = s; t.label.textContent = PTAG_LABEL[s];
+      t.btn.setAttribute('aria-label', `현재 미리보기: ${PTAG_ARIA[s]}. 누르면 이 컬러 설정으로 이동`);
+      t.btn.classList.remove('is-new'); void t.btn.offsetWidth; t.btn.classList.add('is-new');
+    }
+    t.btn.classList.toggle('is-off', !!want && want !== s);
+    const frame = pane.node.querySelector('.frame');
+    t.ov.classList.toggle('is-on', [...frame.querySelectorAll('.dim, .m-dim')].some(d => d.matches(DIM_ON) && getComputedStyle(d).display !== 'none'));
+  });
+}
+// tag → the panel's tab · tone for that state
+function goToTagState(s) {
+  closePicker();
+  if (document.body.dataset.depth !== 'depthColor') openDepth('depthColor');
+  if (s !== 'normal') state.mediaSide = s;
+  colorTab = s === 'normal' ? 'normal' : 'media';
+  syncColorTabs(); syncEditor();
+  // B안 (list) has no tabs: bring the group into view
+  if (!document.body.classList.contains('has-ctabs')) itemsEl.querySelector(s === 'normal' ? '.item-group.is-header' : '.item-group.is-media')?.scrollIntoView({ block: 'nearest' });
+  scheduleTags();
+}
+panes.forEach(pane => {
+  const row = document.createElement('div');
+  row.className = 'ptag-row';
+  row.innerHTML = '<button type="button" class="ptag"><span></span></button>';
+  pane.node.prepend(row);
+  const ov = document.createElement('div');
+  ov.className = 'ptag-ov'; ov.textContent = '메뉴 펼쳤을 때 뒤 화면'; ov.setAttribute('aria-hidden', 'true');
+  const frame = pane.node.querySelector('.frame');
+  frame.appendChild(ov);
+  pane.tag = { btn: row.querySelector('.ptag'), label: row.querySelector('.ptag span'), ov };
+  pane.tag.btn.addEventListener('click', () => goToTagState(pane.tag.btn.dataset.s));
+  const mo = new MutationObserver(scheduleTags);
+  mo.observe(frame, { attributes: true, attributeFilter: ['class', 'data-pair', 'data-desk'] });
+  mo.observe(pane.node.querySelector('.hdr'), { attributes: true, attributeFilter: ['class'] });
+});
+tagsReady = true;
+updateTags();
 
 /* ── 실행 취소 · 다시 실행: snapshots of what the user edited (not the page or preview state) ──
    switching to another header design starts a fresh history;
