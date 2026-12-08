@@ -26,7 +26,7 @@
     background: var(--ui-bg);
     color: var(--ui-text);
     display: grid;
-    grid-template-columns: 320px 1fr;
+    grid-template-columns: 300px 1fr;
     grid-template-rows: auto minmax(0, 1fr);
     overflow: hidden;
   }
@@ -519,6 +519,28 @@
   .logo-slot:not(.has-img) :is(.logo-edit, .logo-img img, .logo-meta) { display: none; }
   .logo-slot.has-img :is(.logo-empty, .logo-hint) { display: none; }
   .empty-depth { padding: 40px 24px; text-align: center; font-size: 13px; color: var(--ui-sub); line-height: 1.6; }
+  /* 상점 메뉴 표기 — Figma 4412:293437 (panel) / 4412:345353 (menu) */
+  .um-body { display: flex; flex-direction: column; gap: 20px; padding: 20px; }
+  .um-desc { margin: 0; font: 400 11px/14px Pretendard, sans-serif; color: #667080; }
+  .um-wrap { position: relative; }
+  .um-dd { display: flex; align-items: center; gap: 6px; width: 100%; padding: 9px; border: 1px solid rgba(51,62,76,.1); border-radius: 8px; background: #fff; font: 400 12px/18px Pretendard, sans-serif; color: #333e4c; text-align: left; cursor: pointer; }
+  .um-dd:hover { background: #fafbfc; }
+  .um-dd:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 1px; }
+  .um-dd span { flex: 1; min-width: 0; }
+  .um-dd img, .um-menu img.vis { width: 18px; height: 18px; flex: none; display: block; }
+  .um-dd img.chev { width: 16px; height: 16px; }
+  .um-menu { position: absolute; z-index: 31; top: calc(100% + 4px); left: 0; right: 0; margin: 0; padding: 11px 0; list-style: none; background: #fff; border: 1px solid rgba(51,62,76,.1); border-radius: 8px; box-shadow: 0 0 1px rgba(65,78,97,.08), 0 16px 64px rgba(65,78,97,.16); }
+  .um-menu[hidden] { display: none; }
+  .um-menu li { display: flex; align-items: center; gap: 8px; height: 38px; padding: 10px 12px; font: 400 12px/18px Pretendard, sans-serif; color: #000; cursor: pointer; }
+  .um-menu li:hover, .um-menu li.is-active { background: rgba(24,29,37,.04); }
+  .um-menu li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .um-menu li[aria-selected="true"] { color: #1a66ff; }
+  .um-menu li img.check { width: 16px; height: 16px; flex: none; visibility: hidden; }
+  .um-menu li[aria-selected="true"] img.check { visibility: visible; }
+  /* preview: 상점 메뉴 (검색 · 로그인 · 장바구니) labels follow the setting */
+  .frame[data-umenu="cap"] [data-ut] { text-transform: none !important; }
+  .frame[data-umenu="upper"] [data-ut] { text-transform: uppercase !important; }
+  .frame[data-umenu="lower"] [data-ut] { text-transform: lowercase !important; }
   .tools-right { display: flex; align-items: center; gap: 16px; margin-left: auto; }
   #depthColor:not(.is-hidden) { display: flex; flex-direction: column; flex: 1 0 auto; }
   .panel-foot {
@@ -657,6 +679,8 @@
   .item-group[hidden], .citem[hidden] { display: none; }
   .citem { display: flex; align-items: center; gap: 10px; min-height: 38px; }
   .citem .ctext { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding: 7px 0; }
+  /* B안: an item the preview doesn't draw in this toggle state — faded */
+  .citem.is-off:not(.is-warn) :is(.swatch, .ctext label, .dev) { opacity: .5; }
   .citem .inc { font-size: 11px; line-height: 1.45; color: var(--ui-sub); }
   .citem .inc[hidden] { display: none; }
   .auto-note { margin: 22px 0 0; padding: 12px; border-radius: 8px; background: #f6f7f9; font-size: 11.5px; line-height: 1.55; color: var(--ui-sub); }
@@ -1835,6 +1859,17 @@
   <div class="depth is-hidden" id="depthOther">
     <div class="depth-head"><button type="button" class="back-btn" data-back aria-label="뒤로"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M9.80667 4.47333C10.0667 4.73333 10.0667 5.15333 9.80667 5.41333L7.22 8L9.80667 10.5867C10.0667 10.8467 10.0667 11.2667 9.80667 11.5267C9.54667 11.7867 9.12667 11.7867 8.86667 11.5267L5.80667 8.46667C5.54667 8.20667 5.54667 7.78667 5.80667 7.52667L8.86667 4.46667C9.12 4.21333 9.54667 4.21333 9.80667 4.47333Z"/></svg></button><h2 id="otherTitle"></h2></div>
     <p class="empty-depth">이 프로토타입에서는 컬러 설정만 제공합니다.</p>
+  </div>
+
+  <div class="depth is-hidden" id="depthUmenu">
+    <div class="depth-head"><button type="button" class="back-btn" data-back aria-label="뒤로"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M9.80667 4.47333C10.0667 4.73333 10.0667 5.15333 9.80667 5.41333L7.22 8L9.80667 10.5867C10.0667 10.8467 10.0667 11.2667 9.80667 11.5267C9.54667 11.7867 9.12667 11.7867 8.86667 11.5267L5.80667 8.46667C5.54667 8.20667 5.54667 7.78667 5.80667 7.52667L8.86667 4.46667C9.12 4.21333 9.54667 4.21333 9.80667 4.47333Z"/></svg></button><h2>상점 메뉴 표기</h2></div>
+    <div class="um-body">
+      <p class="um-desc">로그인, 장바구니 등 상점 메뉴의 표기 방식을 설정해주세요</p>
+      <div class="um-wrap">
+        <button type="button" class="um-dd" id="umDd" aria-haspopup="listbox" aria-expanded="false"><img class="vis" alt=""><span></span><img class="chev" src="assets/umenu/chevron-down.svg" alt=""></button>
+        <ul class="um-menu" id="umMenu" role="listbox" aria-label="상점 메뉴 표기" hidden></ul>
+      </div>
+    </div>
   </div>
 
   <div class="depth is-hidden" id="depthLogo">
@@ -3030,29 +3065,31 @@ function fitStage() {
     - stageInner.querySelector('.stage-tools').offsetHeight - (parseFloat(getComputedStyle(stageInner).rowGap) || 0);
   const shown = [viewMode !== 'mobile', viewMode !== 'desktop'];
   const gap = shown[0] && shown[1] ? parseFloat(getComputedStyle(previews).columnGap) || 0 : 0;
-  const ratios = [DESKTOP_W / DESKTOP_H, MOBILE_W / MOBILE_H];
-  const sum = ratios.reduce((a, r, i) => a + (shown[i] ? r : 0), 0);
-  // never above 1× (desktop 1920 × 1080, mobile 390 × 844)
-  const maxH = viewMode === 'mobile' ? MOBILE_H : DESKTOP_H;
-  const h = Math.max(120, Math.floor(Math.min(availH, (availW - gap) / sum, maxH)));
+  // one scale for both screens: desktop 1920 × 1080 and mobile 390 × 844 grow and shrink together (never above 1×)
+  const W = [DESKTOP_W, MOBILE_W], H = [DESKTOP_H, MOBILE_H];
+  const sumW = W.reduce((a, w, i) => a + (shown[i] ? w : 0), 0);
+  const maxH = Math.max(...H.filter((h, i) => shown[i]));
+  const k = Math.max(0.05, Math.min((availW - gap) / sumW, availH / maxH, 1));
   let total = gap;
   panes.forEach((p, i) => {
     p.node.hidden = !shown[i];
     if (!shown[i]) return;
-    const w = Math.floor(h * ratios[i]);
+    const w = Math.floor(W[i] * k);
     total += w;
     p.node.style.width = w + 'px';
-    p.node.querySelector('.frame').style.height = h + 'px';
+    p.node.querySelector('.frame').style.height = Math.floor(H[i] * k) + 'px';
   });
   // a single screen keeps the toolbar at full width and centres the screen under it
   stageInner.style.width = (viewMode === 'both' ? total : Math.floor(availW)) + 'px';
 }
 new ResizeObserver(fitStage).observe(stage);
 const viewSeg = document.getElementById('viewSeg');
+var lastViewOpts = {}; // the options of the last setView: the probe puts the panes back with them
 function setViewMode(mode) {
   viewMode = mode;
   viewSeg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.vm === mode)));
   fitStage();
+  syncDim();
 }
 viewSeg.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setViewMode(b.dataset.vm); });
 
@@ -3079,12 +3116,13 @@ function setView(view, opts) {
     }
     opts = { ...opts, solid: false };
   }
-  state.view = view;
+  state.view = view; lastViewOpts = opts || {};
   panes.forEach(p => p.setView(view, opts));
   if (colorPlan === 'fixed' && FIXED_SV.includes(view)) fixedSv = view;
   syncScrollSeg();
   syncEditor(); // 미디어 위 checks follow the page shown
   if (colorPlan === 'fixed') syncColorTabs();
+  syncDim();
 }
 // user interaction inside a preview ends a forced state
 function viewReleased() {
@@ -3259,6 +3297,7 @@ function closePicker(keepBase) {
   document.querySelectorAll('.swatch[aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded', 'false'));
   cp.key = null; cp.obj = null;
   hlHide();
+  syncDim();
   if (keepBase) return;
   // B안: back to the toggle state picked before the picker opened (preview and toggle together)
   const base = pickBase; pickBase = null;
@@ -3326,10 +3365,9 @@ function hlDraw() {
   if (!hl) return;
   const rects = [];
   for (const { el, frame } of hl.targets) {
-    if (!el.isConnected || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
-    const r = el.getBoundingClientRect(), f = frame.getBoundingClientRect();
-    const x1 = Math.max(r.left, f.left), y1 = Math.max(r.top, f.top), x2 = Math.min(r.right, f.right), y2 = Math.min(r.bottom, f.bottom);
-    if (x2 - x1 < 2 || y2 - y1 < 2) continue;
+    const d = hlDrawn(el, frame);
+    if (!d) continue;
+    const [x1, y1, x2, y2] = d;
     // the search field gets 6px above and below
     rects.push({ frame, x1, y1, x2, y2, oy: el.closest('.sf') ? 8 : 5, surface: HL_OWN_HIT(el) });
   }
@@ -3357,6 +3395,74 @@ function hlShow(key) {
   hlDraw();
   // the preview may still be switching screens (menu · search open): probe again once it settles
   hl.timer = setTimeout(() => { if (hl && hl.key === key) hl.targets = hlProbe(key); }, 450);
+}
+// an element is drawn when it's visible and at least 2px of it is inside the frame: its clipped box, else null
+function hlDrawn(el, frame) {
+  if (!el.isConnected || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return null;
+  const r = el.getBoundingClientRect(), f = frame.getBoundingClientRect();
+  const x1 = Math.max(r.left, f.left), y1 = Math.max(r.top, f.top), x2 = Math.min(r.right, f.right), y2 = Math.min(r.bottom, f.bottom);
+  return x2 - x1 < 2 || y2 - y1 < 2 ? null : [x1, y1, x2, y2];
+}
+
+/* ── B안: where each colour item is drawn ──
+   For each toggle state, the panes switch to it for one moment (no paint in between, transitions off) and every listed
+   item is probed like the highlight: its colour swapped, the elements that change and are drawn counted per pane.
+   Cached per design · page; the panel fades the items the current state draws on none of the panes shown. */
+const VIS_VIEWS = ['default', 'scroll', 'menu', 'search'];
+let visCache = null; // { ctx, map: { key: { view: [pane index, …] } } }
+function visProbe() {
+  const pk = pairKey(), keys = ROLES.filter(r => r.key && r.on[pk]).map(r => r.key);
+  const map = Object.fromEntries(keys.map(k => [k, {}]));
+  const q = (p, sel) => p.node.querySelector(sel);
+  const hiddenWas = panes.map(p => p.node.hidden), inputs = panes.map(p => q(p, '.sf input')?.value), tops = panes.map(p => q(p, '.scroller').scrollTop);
+  panes.forEach(p => { p.node.hidden = false; });
+  const frames = panes.map(p => p.node.querySelector('.frame'));
+  frames.forEach(f => f.classList.add('is-probing'));
+  for (const view of VIS_VIEWS) {
+    panes.forEach(p => p.setView(view));
+    const els = frames.flatMap((f, pi) => [f, ...f.querySelectorAll('*')].map(el => ({ el, f, pi })));
+    const base = els.map(({ el }) => [hlSig(el, HL_OWN), hlSig(el, HL_INH)]);
+    for (const k of keys) {
+      const orig = state.colors[k];
+      state.colors[k] = /^#?ff00ff/i.test(orig) ? '#00ff00' : '#ff00ff';
+      panes.forEach(p => p.render());
+      const on = new Set();
+      els.forEach(({ el, f, pi }, i) => {
+        if (on.has(pi)) return;
+        let hit = hlSig(el, HL_OWN) !== base[i][0];
+        if (!hit && hlSig(el, HL_INH) !== base[i][1]) hit = el instanceof SVGElement || hasOwnText(el);
+        if (hit && hlDrawn(el, f)) on.add(pi);
+      });
+      state.colors[k] = orig;
+      if (on.size) map[k][view] = [...on];
+    }
+  }
+  panes.forEach(p => p.render());
+  panes.forEach((p, i) => {
+    p.setView(state.view, lastViewOpts);
+    if (q(p, '.sf input')) q(p, '.sf input').value = inputs[i];
+    q(p, '.scroller').scrollTop = tops[i];
+    p.node.hidden = hiddenWas[i];
+  });
+  panes.forEach(p => p.render());
+  frames.forEach(f => { getComputedStyle(f).color; f.classList.remove('is-probing'); });
+  return map;
+}
+function syncDim() {
+  const rows = itemsEl.querySelectorAll('.citem');
+  const clear = row => row.classList.remove('is-off');
+  if (!fixedOn()) { rows.forEach(clear); return; }
+  const ctx = [pairKey(), state.page].join('|');
+  if (!visCache || visCache.ctx !== ctx) visCache = { ctx, map: visProbe() };
+  const shown = [viewMode !== 'mobile', viewMode !== 'desktop'].flatMap((on, i) => on ? [i] : []);
+  const view = VIS_VIEWS.includes(state.view) ? state.view : 'default';
+  rows.forEach(row => {
+    const key = row.dataset.key, vis = visCache.map[key];
+    // the item being edited is drawn in the screen its picker opened
+    if (row.hidden || !vis || (!cp.el.hidden && cp.key === key)) return clear(row);
+    const drawnOn = v => (vis[v] || []).some(i => shown.includes(i));
+    row.classList.toggle('is-off', !drawnOn(view));
+  });
 }
 function hlHide() {
   if (!hl) return;
@@ -3455,6 +3561,7 @@ function syncEditor() {
     tag.textContent = `블러 ${c[bk.px]}`;
   }
   document.querySelectorAll('#logoSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.logo === state.logo)));
+  syncDim();
 }
 
 
@@ -3670,6 +3777,7 @@ document.getElementById('planSwitch').addEventListener('click', e => {
   document.body.classList.toggle('plan-fixed', colorPlan === 'fixed');
   scrollSeg.hidden = colorPlan !== 'fixed';
   syncScrollSeg();
+  syncDim();
   if (colorPlan === 'fixed') fixedSv = 'default', setView('default'); // start from the top: the preview can't be scrolled by hand
 });
 const scrollSeg = document.getElementById('scrollSeg');
@@ -3702,12 +3810,52 @@ function openDepth(id, title) {
 document.querySelectorAll('.menu-item').forEach(b => b.addEventListener('click', () => {
   if (b.dataset.depth === 'color') openDepth('depthColor');
   else if (b.dataset.depth === 'logo') openDepth('depthLogo');
+  else if (b.dataset.depth === 'shopmenu') openDepth('depthUmenu');
   else openDepth('depthOther', b.querySelector('span').textContent);
 }));
 document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => {
-  closePicker();
+  closePicker(); setUmMenu(false);
   openDepth('depthRoot');
 }));
+
+/* ── 상점 메뉴 표기 depth: 검색 · 로그인 · 장바구니 labels in both previews ── */
+const UMENU = [
+  ['cap', '영문 - 첫 글자만 대문자', 'aa-cap'], ['upper', '영문 - 모두 대문자', 'aa-upper'],
+  ['lower', '영문 - 모두 소문자', 'aa-lower'], ['ko', '국문', 'aa-cap'],
+];
+const UT_KO = { search: '검색', signin: '로그인', bag: '장바구니 (0)' };
+const UT_EN = { 'Search': 'search', 'Sign in': 'signin', 'Bag (0)': 'bag' };
+var umenu = 'cap';
+previews.querySelectorAll(':is(.d-util, .m-util, .frame) :is(a, button, span)').forEach(el => {
+  if (el.children.length || !(el.textContent.trim() in UT_EN)) return;
+  if (el.closest('.d-nav, .m-list, .dd, .m-res, .sf')) return;
+  el.dataset.ut = UT_EN[el.textContent.trim()];
+  el.dataset.utEn = el.textContent;
+});
+const umDd = document.getElementById('umDd'), umMenu = document.getElementById('umMenu');
+function applyUmenu() {
+  const [, label, ico] = UMENU.find(o => o[0] === umenu);
+  umDd.querySelector('span').textContent = label;
+  umDd.querySelector('img.vis').src = `assets/umenu/${ico}.svg`;
+  previews.querySelectorAll('.frame').forEach(f => f.dataset.umenu = umenu);
+  previews.querySelectorAll('[data-ut]').forEach(el => el.textContent = umenu === 'ko' ? UT_KO[el.dataset.ut] : el.dataset.utEn);
+  scheduleTags();
+}
+function setUmMenu(open) {
+  umMenu.hidden = !open; umDd.setAttribute('aria-expanded', String(open));
+  if (!open) return;
+  umMenu.innerHTML = UMENU.map(([v, label, ico]) =>
+    `<li role="option" data-v="${v}" aria-selected="${v === umenu}"><img class="vis" src="assets/umenu/${ico}.svg" alt=""><span>${label}</span><img class="check" src="assets/umenu/check.svg" alt=""></li>`).join('');
+}
+umDd.addEventListener('click', e => { e.stopPropagation(); setUmMenu(umMenu.hidden); });
+umMenu.addEventListener('click', e => {
+  const li = e.target.closest('li');
+  if (!li) return;
+  umenu = li.dataset.v; setUmMenu(false); applyUmenu(); umDd.focus();
+});
+document.addEventListener('pointerdown', e => { if (!umMenu.hidden && !e.target.closest('.um-wrap')) setUmMenu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !umMenu.hidden) { setUmMenu(false); umDd.focus(); } });
+applyUmenu();
 
 /* ── 로고 depth: 밝은 / 어두운 로고 이미지 (변경 · 삭제 · 업로드) ── */
 const logoFile = document.getElementById('logoFile');
