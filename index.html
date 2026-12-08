@@ -697,6 +697,15 @@
   .item-group.is-intro:not([hidden]) { display: flex; flex-direction: column; }
   .item-group.is-intro > p { order: -1; margin: 0 0 12px !important; font-size: 12px !important; line-height: 18px !important; color: #414e61 !important; }
   .item-group.is-intro > h3 { margin-bottom: 12px; }
+  /* A안 panel text (Figma 4579:444971): group title 12/18 semibold black, desc 11/14 text-tertiary, 12px to the list;
+     title → desc 6px on headers that can overlap, 3px on the others */
+  body.plan-fixed .item-group h3 { font-size: 12px; line-height: 18px; font-weight: 600; color: #000; }
+  body.plan-fixed .item-group > p { margin: 3px 0 12px; font-size: 11px; line-height: 14px; color: #414e61; }
+  body.plan-fixed.has-ctabs .item-group > p { margin-top: 6px; }
+  body.plan-fixed #depthColor .group, body.plan-fixed.has-ctabs[data-ctab] #depthColor .group { padding-top: 16px; } /* no tab row: the first title sits 20px under the head, as in Figma */
+  body.plan-fixed .ctab-desc { font-size: 11px; line-height: 14px; color: #414e61; }
+  body.plan-fixed .ctab-desc b { font-weight: 400; }
+  .ctab-title { display: block; margin-bottom: 6px; font: 600 12px/18px Pretendard, sans-serif; color: #000; }
   .item-group > p { white-space: pre-line; margin: 3px 0 8px; font-size: 11.5px; color: var(--ui-sub); line-height: 1.5; }
   .item-group[hidden], .citem[hidden] { display: none; }
   .citem { display: flex; align-items: center; gap: 10px; min-height: 38px; }
@@ -2654,7 +2663,6 @@ function syncGroupText(g) {
   const r = ROLES[g.dataset.group], p = g.querySelector(':scope > p');
   if (!r || !p) return;
   p.textContent = groupDesc(r);
-  g.classList.toggle('is-intro', !!(r.intro && r.intro()));
 }
 const itemOpts = item => ({ ...(item.opts || {}), ...((ITEM_OPTS_BY[item.key] || {})[state.desk] || {}) });
 const ITEM = Object.fromEntries(ITEMS.filter(i => i.key).map(i => [i.key, i]));
@@ -3918,7 +3926,9 @@ function syncColorTabs(force) {
   document.body.dataset.ctab = colorTab;
   document.getElementById('colorTabs').hidden = !on;
   const desc = document.getElementById('colorTabDesc');
-  desc.hidden = !on || !CTAB_DESC[colorTab]; desc.innerHTML = CTAB_DESC[colorTab];
+  desc.hidden = !on || !CTAB_DESC[colorTab];
+  // A안: the 미디어 위 state gets a group title, like the other groups (Figma 4555:396598)
+  desc.innerHTML = (colorPlan === 'fixed' && CTAB_DESC[colorTab] ? '<span class="ctab-title">미디어 위 헤더</span>' : '') + CTAB_DESC[colorTab];
   document.querySelectorAll('#colorTabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.ctab === colorTab)));
   document.querySelectorAll('#items .item-group').forEach(syncGroupText); // descs that follow the plan · tab
   scheduleTags();
