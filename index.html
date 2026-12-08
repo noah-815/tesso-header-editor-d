@@ -527,8 +527,6 @@
   .um-dd:hover { background: #fafbfc; }
   .um-dd:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 1px; }
   .um-dd span { flex: 1; min-width: 0; }
-  .um-note { margin-top: -12px; } /* one line right under the dropdown (8px) */
-  .um-note[hidden] { display: none; }
   .hl-layer.is-fading { opacity: 0; transition: opacity .3s ease; }
   .um-dd.no-vis { padding-left: 13px; } /* 스크롤 dropdown: no leading icon */
   .um-dd img, .um-menu img.vis { width: 18px; height: 18px; flex: none; display: block; }
@@ -1876,7 +1874,6 @@
         <button type="button" class="um-dd" id="umDd" aria-haspopup="listbox" aria-expanded="false"><img class="vis" alt=""><span></span><img class="chev" src="assets/umenu/chevron-down.svg" alt=""></button>
         <ul class="um-menu" id="umMenu" role="listbox" aria-label="상점 메뉴 표기" hidden></ul>
       </div>
-      <p class="um-desc um-note" id="umNote" hidden></p>
     </div>
   </div>
 
@@ -3661,7 +3658,6 @@ dialog.addEventListener('close', () => {
   resetColors();
   closePicker(); syncEditor(); syncDisplay(); renderAll();
   setView('default');
-  syncUmNote();
 });
 // backdrop click closes without applying
 dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close('cancel'); });
@@ -3842,7 +3838,7 @@ function openDepth(id, title) {
 document.querySelectorAll('.menu-item').forEach(b => b.addEventListener('click', () => {
   if (b.dataset.depth === 'color') openDepth('depthColor');
   else if (b.dataset.depth === 'logo') openDepth('depthLogo');
-  else if (b.dataset.depth === 'shopmenu') { openDepth('depthUmenu'); syncUmNote(); }
+  else if (b.dataset.depth === 'shopmenu') openDepth('depthUmenu');
   else if (b.dataset.depth === 'scroll') openDepth('depthScroll');
   else openDepth('depthOther', b.querySelector('span').textContent);
 }));
@@ -3898,7 +3894,7 @@ function utFlash(targets) {
   }, 1200);
 }
 /* which screens show the shop menu as text: every pane is switched through 기본 · 메뉴 · 검색 for one moment (like the
-   B안 probe) and the labels it draws are collected. Cached per design; the note under the dropdown says where it applies. */
+   B안 probe) and the labels it draws are collected. Cached per design; the highlight uses it to know whether the opened menu has labels. */
 let utCache = null; // { pk, d: [ut, …] desktop header bar, m: [ut, …] mobile header bar, menu: [ut, …] opened menu (drawer · panel) }
 const utInBar = el => !!el.closest('.hdr-bar');
 function utProbe() {
@@ -3910,13 +3906,13 @@ function utProbe() {
   panes.forEach(p => { p.node.hidden = false; });
   frames.forEach(f => f.classList.add('is-probing'));
   // header bar: whatever any state draws in the bar (Menu turns into Close when open); menu: the opened drawer / panel
-  const bar = panes.map(() => new Set()), menu = new Set();
+  const bar = panes.map(() => new Set()), menu = panes.map(() => new Set());
   for (const view of ['default', 'menu', 'search']) {
     panes.forEach(p => p.setView(view));
     frames.forEach((f, i) => f.querySelectorAll('[data-ut]').forEach(el => {
       if (!utOnScreen(el)) return;
       if (utInBar(el)) bar[i].add(el.dataset.ut);
-      else if (view === 'menu') menu.add(el.dataset.ut);
+      else if (view === 'menu') menu[i].add(el.dataset.ut);
     }));
   }
   panes.forEach((p, i) => {
@@ -3927,25 +3923,7 @@ function utProbe() {
   });
   panes.forEach(p => p.render());
   frames.forEach(f => { getComputedStyle(f).color; f.classList.remove('is-probing'); });
-  return utCache = { pk, d: [...bar[0]], m: [...bar[1]], menu: [...menu] };
-}
-function syncUmNote() {
-  const note = document.getElementById('umNote');
-  if (document.body.dataset.depth !== 'depthUmenu') return;
-  const { d, m, menu } = utProbe();
-  const btnOnly = list => list.every(u => u === 'menu' || u === 'close');
-  // 과/와 · 의 after the name: 버튼 ends in a consonant, 헤더 in a vowel
-  const where = (dev, list) => btnOnly(list) ? [`${dev} 메뉴 버튼`, '과'] : [`${dev} 헤더`, '와'];
-  const one = (iconDev, dev, list) => {
-    const [name, and] = where(dev, list);
-    return `${iconDev} 헤더 바에는 아이콘으로 표시돼서, ${menu.length ? name + and + ' 펼친 메뉴' : name}의 글자에 적용돼요.`;
-  };
-  const text = d.length && m.length ? ''
-    : d.length ? one('모바일', '데스크톱', d)
-    : m.length ? one('데스크톱', '모바일', m)
-    : menu.length ? '헤더 바에는 아이콘으로 표시돼서, 메뉴를 펼쳤을 때 보이는 글자에 적용돼요.'
-    : '이 디자인은 상점 메뉴가 아이콘으로만 표시돼서 표기 방식이 적용되지 않아요.';
-  note.textContent = text; note.hidden = !text;
+  return utCache = { pk, d: [...bar[0]], m: [...bar[1]], menu: [...new Set([...menu[0], ...menu[1]])], menuPane: menu.map(m => [...m]) };
 }
 function applyUmenu() {
   const [, label, ico] = UMENU.find(o => o[0] === umenu);
@@ -3974,13 +3952,17 @@ umMenu.addEventListener('click', e => {
   // the labels whose text changes get the swatch highlight
   const changed = [...previews.querySelectorAll('[data-ut]')].filter(el => utShows(el, was) !== utShows(el, umenu));
   const target = list => list.filter(utOnScreen).map(el => ({ el, frame: el.closest('.frame') }));
+  // the opened menu (drawer · mobile menu panel) has some too: switch the preview to 메뉴 (like a swatch does; it stays
+  // there) and highlight the bar and the menu labels together once it has opened. (a screen hidden by 보기 doesn't count)
+  const menuHas = utProbe().menuPane.some((m, i) => m.length && !panes[i].node.hidden);
+  if (menuHas && state.view !== 'menu') {
+    setView('menu');
+    const mode = umenu;
+    setTimeout(() => { if (umenu === mode) { const t = target(changed); if (t.length) utFlash(t); } }, 500);
+    return;
+  }
   const now = target(changed);
-  if (now.length) return utFlash(now);
-  // only the opened menu has them: switch the preview to 메뉴 (like a swatch does; it stays there) and highlight inside
-  if (!changed.some(el => !utInBar(el) && !el.closest('[hidden]'))) return; // (a screen hidden by 보기 doesn't count)
-  setView('menu');
-  const mode = umenu;
-  setTimeout(() => { if (umenu === mode) { const t = target(changed.filter(el => !utInBar(el))); if (t.length) utFlash(t); } }, 500);
+  if (now.length) utFlash(now);
 });
 // the text a label shows in a 표기 방식 (as drawn: text-transform included)
 function utShows(el, mode) {
@@ -3993,9 +3975,9 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !umMenu.hi
 applyUmenu();
 
 /* ── 스크롤 depth (Figma 4412:345859): 스크롤 시 헤더 노출 방식 ── */
-var scrollMode = 'reveal'; // 'reveal' 내릴 때 숨기고, 올릴 때 보이기 | 'fixed' 항상 보이기(상단 고정)
+var scrollMode = 'reveal'; // 'reveal' 내릴 때 숨기고, 올릴 때 보이기 | 'fixed' 항상 보이기 (상단 고정)
 var scrollDemoOn = false; // the option-change demo scrolls like a user, so the real hide / show logic runs
-const SCROLL_MODES = [['reveal', '내릴 때 숨기고, 올릴 때 보이기'], ['fixed', '항상 보이기(상단 고정)']];
+const SCROLL_MODES = [['reveal', '내릴 때 숨기고, 올릴 때 보이기'], ['fixed', '항상 보이기 (상단 고정)']];
 const scDd = document.getElementById('scDd'), scMenu = document.getElementById('scMenu');
 function setScMenu(open) {
   scMenu.hidden = !open; scDd.setAttribute('aria-expanded', String(open));
