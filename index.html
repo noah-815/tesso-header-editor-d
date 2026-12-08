@@ -381,6 +381,7 @@
   body.plan-fixed.fixed-open[data-fixed-sv="search"] .frame .sf { pointer-events: auto; }
   /* B안: the 기본 ~ 스크롤 toggle only in the 색상 depth */
   body:not([data-depth="depthColor"]) #scrollSeg { display: none; }
+  body:not([data-depth="depthUmenu"]) #authSeg { display: none; }
   .stage-tools > .display-wrap { justify-self: end; grid-column: 3; }
   .display-wrap[hidden] { display: none; }
   /* 화면별 보기: pick the screen, the panel lists only its colours */
@@ -527,6 +528,7 @@
   .um-dd:hover { background: #fafbfc; }
   .um-dd:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 1px; }
   .um-dd span { flex: 1; min-width: 0; }
+  .um-dd.no-vis { padding-left: 13px; } /* 스크롤 dropdown: no leading icon */
   .um-dd img, .um-menu img.vis { width: 18px; height: 18px; flex: none; display: block; }
   .um-dd img.chev { width: 16px; height: 16px; }
   .um-menu { position: absolute; z-index: 31; top: calc(100% + 4px); left: 0; right: 0; margin: 0; padding: 11px 0; list-style: none; background: #fff; border: 1px solid rgba(51,62,76,.1); border-radius: 8px; box-shadow: 0 0 1px rgba(65,78,97,.08), 0 16px 64px rgba(65,78,97,.16); }
@@ -538,6 +540,9 @@
   .um-menu li img.check { width: 16px; height: 16px; flex: none; visibility: hidden; }
   .um-menu li[aria-selected="true"] img.check { visibility: visible; }
   /* preview: 상점 메뉴 (검색 · 로그인 · 장바구니) labels follow the setting */
+  /* 스크롤 '스크롤 올릴 때 노출': the header slides up out of view while scrolling down (header motion .2s) */
+  .hdr { transition: translate .2s ease; }
+  .frame.is-hdr-away .hdr { translate: 0 calc(-100% - 2 * var(--float, 0px)); }
   .frame[data-umenu="cap"] [data-ut] { text-transform: none !important; }
   .frame[data-umenu="upper"] [data-ut] { text-transform: uppercase !important; }
   .frame[data-umenu="lower"] [data-ut] { text-transform: lowercase !important; }
@@ -1347,7 +1352,7 @@
   .frame.m:is([data-pair="L"], [data-pair="M"]) { --float: 12px; }
   .frame:not(.m)[data-desk="09"] { --hdr-h: 62px; }
   .frame.m[data-pair="M"] { --hdr-h: 56px; }
-  .frame:is([data-desk="08"], [data-desk="09"]) .hdr { top: var(--float); margin: var(--float) var(--float) 0; transition: margin .25s ease, top .25s ease; }
+  .frame:is([data-desk="08"], [data-desk="09"]) .hdr { top: var(--float); margin: var(--float) var(--float) 0; transition: margin .25s ease, top .25s ease, translate .2s ease; }
   .frame:is([data-desk="08"], [data-desk="09"]).is-overlap .hdr { margin-bottom: calc(-1 * (var(--hdr-h) + var(--float))); }
   .frame:not(.m):is([data-desk="08"], [data-desk="09"]) .dim { top: 0; }
   /* set08: text utilities, no search icon */
@@ -1849,9 +1854,9 @@
     <ul class="menu-list">
       <li><button type="button" class="menu-item" data-depth="menu"><i class="ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 4.66667C8.36667 4.66667 8.66667 4.96667 8.66667 5.33333V8C8.66667 8.36667 8.36667 8.66667 8 8.66667C7.63333 8.66667 7.33333 8.36667 7.33333 8V5.33333C7.33333 4.96667 7.63333 4.66667 8 4.66667ZM7.99333 1.33333C4.31333 1.33333 1.33333 4.32 1.33333 8C1.33333 11.68 4.31333 14.6667 7.99333 14.6667C11.68 14.6667 14.6667 11.68 14.6667 8C14.6667 4.32 11.68 1.33333 7.99333 1.33333ZM8 13.3333C5.05333 13.3333 2.66667 10.9467 2.66667 8C2.66667 5.05333 5.05333 2.66667 8 2.66667C10.9467 2.66667 13.3333 5.05333 13.3333 8C13.3333 10.9467 10.9467 13.3333 8 13.3333ZM8.66667 11.3333H7.33333V10H8.66667V11.3333Z"/></svg></i><span>메뉴</span><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M6.19333 4.47333C5.93333 4.73333 5.93333 5.15333 6.19333 5.41333L8.78 8L6.19333 10.5867C5.93333 10.8467 5.93333 11.2667 6.19333 11.5267C6.45333 11.7867 6.87333 11.7867 7.13333 11.5267L10.1933 8.46667C10.4533 8.20667 10.4533 7.78667 10.1933 7.52667L7.13333 4.46667C6.88 4.21333 6.45333 4.21333 6.19333 4.47333Z"/></svg></button></li>
       <li><button type="button" class="menu-item" data-depth="logo"><i class="ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M1.5 3.33333C1.5 2.32081 2.32081 1.5 3.33333 1.5H4.66667C4.94281 1.5 5.16667 1.72386 5.16667 2C5.16667 2.27614 4.94281 2.5 4.66667 2.5H3.33333C2.8731 2.5 2.5 2.8731 2.5 3.33333V4.66667C2.5 4.94281 2.27614 5.16667 2 5.16667C1.72386 5.16667 1.5 4.94281 1.5 4.66667V3.33333ZM6.16667 2C6.16667 1.72386 6.39052 1.5 6.66667 1.5H9.33333C9.60948 1.5 9.83333 1.72386 9.83333 2C9.83333 2.27614 9.60948 2.5 9.33333 2.5H6.66667C6.39052 2.5 6.16667 2.27614 6.16667 2ZM10.8333 2C10.8333 1.72386 11.0572 1.5 11.3333 1.5H12.6667C13.6792 1.5 14.5 2.32081 14.5 3.33333V4.66667C14.5 4.94281 14.2761 5.16667 14 5.16667C13.7239 5.16667 13.5 4.94281 13.5 4.66667V3.33333C13.5 2.8731 13.1269 2.5 12.6667 2.5H11.3333C11.0572 2.5 10.8333 2.27614 10.8333 2ZM2 6.16667C2.27614 6.16667 2.5 6.39052 2.5 6.66667V9.33333C2.5 9.60948 2.27614 9.83333 2 9.83333C1.72386 9.83333 1.5 9.60948 1.5 9.33333V6.66667C1.5 6.39052 1.72386 6.16667 2 6.16667ZM14 6.16667C14.2761 6.16667 14.5 6.39052 14.5 6.66667V9.33333C14.5 9.60948 14.2761 9.83333 14 9.83333C13.7239 9.83333 13.5 9.60948 13.5 9.33333V6.66667C13.5 6.39052 13.7239 6.16667 14 6.16667ZM2 11.5C2.27614 11.5 2.5 11.7239 2.5 12V12.6667C2.5 13.1269 2.8731 13.5 3.33333 13.5H4.66667C4.94281 13.5 5.16667 13.7239 5.16667 14C5.16667 14.2761 4.94281 14.5 4.66667 14.5H3.33333C2.32081 14.5 1.5 13.6792 1.5 12.6667V12C1.5 11.7239 1.72386 11.5 2 11.5ZM14 11.5C14.2761 11.5 14.5 11.7239 14.5 12V12.6667C14.5 13.6792 13.6792 14.5 12.6667 14.5H11.3333C11.0572 14.5 10.8333 14.2761 10.8333 14C10.8333 13.7239 11.0572 13.5 11.3333 13.5H12.6667C13.1269 13.5 13.5 13.1269 13.5 12.6667V12C13.5 11.7239 13.7239 11.5 14 11.5ZM6.16667 14C6.16667 13.7239 6.39052 13.5 6.66667 13.5H9.33333C9.60948 13.5 9.83333 13.7239 9.83333 14C9.83333 14.2761 9.60948 14.5 9.33333 14.5H6.66667C6.39052 14.5 6.16667 14.2761 6.16667 14Z"/></svg></i><span>로고</span><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M6.19333 4.47333C5.93333 4.73333 5.93333 5.15333 6.19333 5.41333L8.78 8L6.19333 10.5867C5.93333 10.8467 5.93333 11.2667 6.19333 11.5267C6.45333 11.7867 6.87333 11.7867 7.13333 11.5267L10.1933 8.46667C10.4533 8.20667 10.4533 7.78667 10.1933 7.52667L7.13333 4.46667C6.88 4.21333 6.45333 4.21333 6.19333 4.47333Z"/></svg></button></li>
-      <li><button type="button" class="menu-item" data-depth="color"><i class="ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 4.66667C8.36667 4.66667 8.66667 4.96667 8.66667 5.33333V8C8.66667 8.36667 8.36667 8.66667 8 8.66667C7.63333 8.66667 7.33333 8.36667 7.33333 8V5.33333C7.33333 4.96667 7.63333 4.66667 8 4.66667ZM7.99333 1.33333C4.31333 1.33333 1.33333 4.32 1.33333 8C1.33333 11.68 4.31333 14.6667 7.99333 14.6667C11.68 14.6667 14.6667 11.68 14.6667 8C14.6667 4.32 11.68 1.33333 7.99333 1.33333ZM8 13.3333C5.05333 13.3333 2.66667 10.9467 2.66667 8C2.66667 5.05333 5.05333 2.66667 8 2.66667C10.9467 2.66667 13.3333 5.05333 13.3333 8C13.3333 10.9467 10.9467 13.3333 8 13.3333ZM8.66667 11.3333H7.33333V10H8.66667V11.3333Z"/></svg></i><span>컬러</span><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M6.19333 4.47333C5.93333 4.73333 5.93333 5.15333 6.19333 5.41333L8.78 8L6.19333 10.5867C5.93333 10.8467 5.93333 11.2667 6.19333 11.5267C6.45333 11.7867 6.87333 11.7867 7.13333 11.5267L10.1933 8.46667C10.4533 8.20667 10.4533 7.78667 10.1933 7.52667L7.13333 4.46667C6.88 4.21333 6.45333 4.21333 6.19333 4.47333Z"/></svg></button></li>
-      <li><button type="button" class="menu-item" data-depth="scroll"><i class="ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 4.66667C8.36667 4.66667 8.66667 4.96667 8.66667 5.33333V8C8.66667 8.36667 8.36667 8.66667 8 8.66667C7.63333 8.66667 7.33333 8.36667 7.33333 8V5.33333C7.33333 4.96667 7.63333 4.66667 8 4.66667ZM7.99333 1.33333C4.31333 1.33333 1.33333 4.32 1.33333 8C1.33333 11.68 4.31333 14.6667 7.99333 14.6667C11.68 14.6667 14.6667 11.68 14.6667 8C14.6667 4.32 11.68 1.33333 7.99333 1.33333ZM8 13.3333C5.05333 13.3333 2.66667 10.9467 2.66667 8C2.66667 5.05333 5.05333 2.66667 8 2.66667C10.9467 2.66667 13.3333 5.05333 13.3333 8C13.3333 10.9467 10.9467 13.3333 8 13.3333ZM8.66667 11.3333H7.33333V10H8.66667V11.3333Z"/></svg></i><span>스크롤</span><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M6.19333 4.47333C5.93333 4.73333 5.93333 5.15333 6.19333 5.41333L8.78 8L6.19333 10.5867C5.93333 10.8467 5.93333 11.2667 6.19333 11.5267C6.45333 11.7867 6.87333 11.7867 7.13333 11.5267L10.1933 8.46667C10.4533 8.20667 10.4533 7.78667 10.1933 7.52667L7.13333 4.46667C6.88 4.21333 6.45333 4.21333 6.19333 4.47333Z"/></svg></button></li>
+      <li><button type="button" class="menu-item" data-depth="color"><i class="ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 4.66667C8.36667 4.66667 8.66667 4.96667 8.66667 5.33333V8C8.66667 8.36667 8.36667 8.66667 8 8.66667C7.63333 8.66667 7.33333 8.36667 7.33333 8V5.33333C7.33333 4.96667 7.63333 4.66667 8 4.66667ZM7.99333 1.33333C4.31333 1.33333 1.33333 4.32 1.33333 8C1.33333 11.68 4.31333 14.6667 7.99333 14.6667C11.68 14.6667 14.6667 11.68 14.6667 8C14.6667 4.32 11.68 1.33333 7.99333 1.33333ZM8 13.3333C5.05333 13.3333 2.66667 10.9467 2.66667 8C2.66667 5.05333 5.05333 2.66667 8 2.66667C10.9467 2.66667 13.3333 5.05333 13.3333 8C13.3333 10.9467 10.9467 13.3333 8 13.3333ZM8.66667 11.3333H7.33333V10H8.66667V11.3333Z"/></svg></i><span>색상</span><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M6.19333 4.47333C5.93333 4.73333 5.93333 5.15333 6.19333 5.41333L8.78 8L6.19333 10.5867C5.93333 10.8467 5.93333 11.2667 6.19333 11.5267C6.45333 11.7867 6.87333 11.7867 7.13333 11.5267L10.1933 8.46667C10.4533 8.20667 10.4533 7.78667 10.1933 7.52667L7.13333 4.46667C6.88 4.21333 6.45333 4.21333 6.19333 4.47333Z"/></svg></button></li>
       <li><button type="button" class="menu-item" data-depth="size"><i class="ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 4.66667C8.36667 4.66667 8.66667 4.96667 8.66667 5.33333V8C8.66667 8.36667 8.36667 8.66667 8 8.66667C7.63333 8.66667 7.33333 8.36667 7.33333 8V5.33333C7.33333 4.96667 7.63333 4.66667 8 4.66667ZM7.99333 1.33333C4.31333 1.33333 1.33333 4.32 1.33333 8C1.33333 11.68 4.31333 14.6667 7.99333 14.6667C11.68 14.6667 14.6667 11.68 14.6667 8C14.6667 4.32 11.68 1.33333 7.99333 1.33333ZM8 13.3333C5.05333 13.3333 2.66667 10.9467 2.66667 8C2.66667 5.05333 5.05333 2.66667 8 2.66667C10.9467 2.66667 13.3333 5.05333 13.3333 8C13.3333 10.9467 10.9467 13.3333 8 13.3333ZM8.66667 11.3333H7.33333V10H8.66667V11.3333Z"/></svg></i><span>사이즈</span><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M6.19333 4.47333C5.93333 4.73333 5.93333 5.15333 6.19333 5.41333L8.78 8L6.19333 10.5867C5.93333 10.8467 5.93333 11.2667 6.19333 11.5267C6.45333 11.7867 6.87333 11.7867 7.13333 11.5267L10.1933 8.46667C10.4533 8.20667 10.4533 7.78667 10.1933 7.52667L7.13333 4.46667C6.88 4.21333 6.45333 4.21333 6.19333 4.47333Z"/></svg></button></li>
+      <li><button type="button" class="menu-item" data-depth="scroll"><i class="ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 4.66667C8.36667 4.66667 8.66667 4.96667 8.66667 5.33333V8C8.66667 8.36667 8.36667 8.66667 8 8.66667C7.63333 8.66667 7.33333 8.36667 7.33333 8V5.33333C7.33333 4.96667 7.63333 4.66667 8 4.66667ZM7.99333 1.33333C4.31333 1.33333 1.33333 4.32 1.33333 8C1.33333 11.68 4.31333 14.6667 7.99333 14.6667C11.68 14.6667 14.6667 11.68 14.6667 8C14.6667 4.32 11.68 1.33333 7.99333 1.33333ZM8 13.3333C5.05333 13.3333 2.66667 10.9467 2.66667 8C2.66667 5.05333 5.05333 2.66667 8 2.66667C10.9467 2.66667 13.3333 5.05333 13.3333 8C13.3333 10.9467 10.9467 13.3333 8 13.3333ZM8.66667 11.3333H7.33333V10H8.66667V11.3333Z"/></svg></i><span>스크롤</span><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M6.19333 4.47333C5.93333 4.73333 5.93333 5.15333 6.19333 5.41333L8.78 8L6.19333 10.5867C5.93333 10.8467 5.93333 11.2667 6.19333 11.5267C6.45333 11.7867 6.87333 11.7867 7.13333 11.5267L10.1933 8.46667C10.4533 8.20667 10.4533 7.78667 10.1933 7.52667L7.13333 4.46667C6.88 4.21333 6.45333 4.21333 6.19333 4.47333Z"/></svg></button></li>
       <li><button type="button" class="menu-item" data-depth="shopmenu"><i class="ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 4.66667C8.36667 4.66667 8.66667 4.96667 8.66667 5.33333V8C8.66667 8.36667 8.36667 8.66667 8 8.66667C7.63333 8.66667 7.33333 8.36667 7.33333 8V5.33333C7.33333 4.96667 7.63333 4.66667 8 4.66667ZM7.99333 1.33333C4.31333 1.33333 1.33333 4.32 1.33333 8C1.33333 11.68 4.31333 14.6667 7.99333 14.6667C11.68 14.6667 14.6667 11.68 14.6667 8C14.6667 4.32 11.68 1.33333 7.99333 1.33333ZM8 13.3333C5.05333 13.3333 2.66667 10.9467 2.66667 8C2.66667 5.05333 5.05333 2.66667 8 2.66667C10.9467 2.66667 13.3333 5.05333 13.3333 8C13.3333 10.9467 10.9467 13.3333 8 13.3333ZM8.66667 11.3333H7.33333V10H8.66667V11.3333Z"/></svg></i><span>상점 메뉴 표기 방식</span><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M6.19333 4.47333C5.93333 4.73333 5.93333 5.15333 6.19333 5.41333L8.78 8L6.19333 10.5867C5.93333 10.8467 5.93333 11.2667 6.19333 11.5267C6.45333 11.7867 6.87333 11.7867 7.13333 11.5267L10.1933 8.46667C10.4533 8.20667 10.4533 7.78667 10.1933 7.52667L7.13333 4.46667C6.88 4.21333 6.45333 4.21333 6.19333 4.47333Z"/></svg></button></li>
     </ul>
   </div>
@@ -1868,6 +1873,17 @@
       <div class="um-wrap">
         <button type="button" class="um-dd" id="umDd" aria-haspopup="listbox" aria-expanded="false"><img class="vis" alt=""><span></span><img class="chev" src="assets/umenu/chevron-down.svg" alt=""></button>
         <ul class="um-menu" id="umMenu" role="listbox" aria-label="상점 메뉴 표기" hidden></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="depth is-hidden" id="depthScroll">
+    <div class="depth-head"><button type="button" class="back-btn" data-back aria-label="뒤로"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M9.80667 4.47333C10.0667 4.73333 10.0667 5.15333 9.80667 5.41333L7.22 8L9.80667 10.5867C10.0667 10.8467 10.0667 11.2667 9.80667 11.5267C9.54667 11.7867 9.12667 11.7867 8.86667 11.5267L5.80667 8.46667C5.54667 8.20667 5.54667 7.78667 5.80667 7.52667L8.86667 4.46667C9.12 4.21333 9.54667 4.21333 9.80667 4.47333Z"/></svg></button><h2>스크롤</h2></div>
+    <div class="um-body">
+      <p class="um-desc">스크롤 시 헤더 노출 방식을 설정하세요</p>
+      <div class="um-wrap">
+        <button type="button" class="um-dd no-vis" id="scDd" aria-haspopup="listbox" aria-expanded="false"><span></span><img class="chev" src="assets/umenu/chevron-down.svg" alt=""></button>
+        <ul class="um-menu" id="scMenu" role="listbox" aria-label="스크롤 시 헤더 노출 방식" hidden></ul>
       </div>
     </div>
   </div>
@@ -1972,6 +1988,11 @@
     <button type="button" data-sv="menu" aria-pressed="false">메뉴</button>
     <button type="button" data-sv="search" aria-pressed="false">검색</button>
         <button type="button" data-sv="scroll" aria-pressed="false">스크롤</button>
+      </div>
+      <!-- 상점 메뉴 표기: 로그인 전 (Sign in) / 로그인 후 (Account) -->
+      <div class="view-seg text-seg" id="authSeg" role="group" aria-label="미리보기 로그인 상태">
+        <button type="button" data-auth="out" aria-pressed="true">로그인 전</button>
+        <button type="button" data-auth="in" aria-pressed="false">로그인 후</button>
       </div>
       </div>
       <!-- 헤더 표시: only for headers that can sit over the hero -->
@@ -2809,6 +2830,18 @@ function basePane(node, width, height) {
     // a 1px line shrunk below one screen pixel can drop out entirely (non-retina screens): keep it at least 1 device pixel
     viewport.style.setProperty('--hair', Math.max(1, Math.ceil(1 / (scale * devicePixelRatio)))  /* borders snap down to whole pixels */ + 'px');
   }).observe(frame);
+  // 스크롤 설정 '스크롤 올릴 때 노출': scrolling down by hand hides the header, scrolling up brings it back.
+  // Only the user's own wheel / touch / keys hide it: a scroll the editor makes (화면 자동 보기, 기본 · 스크롤) always shows it.
+  let userAt = 0, lastTop = 0;
+  ['wheel', 'touchmove', 'keydown'].forEach(t => (t === 'keydown' ? frame : scroller).addEventListener(t, () => { userAt = performance.now(); }, { passive: true }));
+  scroller.addEventListener('scroll', () => {
+    const top = scroller.scrollTop, dy = top - lastTop; lastTop = top;
+    const byUser = performance.now() - userAt < 400;
+    const away = scrollMode === 'reveal' && byUser && !hdr.matches('.is-open, .is-search, .is-menu')
+      ? (dy > 0 && top > hdr.offsetHeight ? true : dy < 0 ? false : frame.classList.contains('is-hdr-away'))
+      : false;
+    frame.classList.toggle('is-hdr-away', away);
+  }, { passive: true });
   // Set 10's search panel starts under the first menu chip: keep its x (in unscaled px) on the header
   const dnav = node.querySelector('.d-nav');
   if (dnav) new ResizeObserver(() => {
@@ -3811,10 +3844,11 @@ document.querySelectorAll('.menu-item').forEach(b => b.addEventListener('click',
   if (b.dataset.depth === 'color') openDepth('depthColor');
   else if (b.dataset.depth === 'logo') openDepth('depthLogo');
   else if (b.dataset.depth === 'shopmenu') openDepth('depthUmenu');
+  else if (b.dataset.depth === 'scroll') openDepth('depthScroll');
   else openDepth('depthOther', b.querySelector('span').textContent);
 }));
 document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => {
-  closePicker(); setUmMenu(false);
+  closePicker(); setUmMenu(false); setScMenu(false);
   openDepth('depthRoot');
 }));
 
@@ -3823,14 +3857,22 @@ const UMENU = [
   ['cap', '영문 - 첫 글자만 대문자', 'aa-cap'], ['upper', '영문 - 모두 대문자', 'aa-upper'],
   ['lower', '영문 - 모두 소문자', 'aa-lower'], ['ko', '국문', 'aa-cap'],
 ];
-const UT_KO = { search: '검색', signin: '로그인', bag: '장바구니 (0)' };
-const UT_EN = { 'Search': 'search', 'Sign in': 'signin', 'Bag (0)': 'bag' };
+// 유틸리티 메뉴명 (spec image): 영문 원문은 Sentence case, 국문은 아래 표기
+const UT_KO = { search: '검색', signin: '로그인', bag: '장바구니 (0)', account: '마이페이지', menu: '메뉴', close: '닫기' };
+const UT_EN = { 'Search': 'search', 'Sign in': 'signin', 'Bag (0)': 'bag', 'Account': 'account', 'Menu': 'menu', 'Close': 'close' };
 var umenu = 'cap';
-previews.querySelectorAll(':is(.d-util, .m-util, .frame) :is(a, button, span)').forEach(el => {
-  if (el.children.length || !(el.textContent.trim() in UT_EN)) return;
-  if (el.closest('.d-nav, .m-list, .dd, .m-res, .sf')) return;
-  el.dataset.ut = UT_EN[el.textContent.trim()];
-  el.dataset.utEn = el.textContent;
+var loggedIn = false; // 로그인 후: Sign in → Account (마이페이지)
+// tag every label text in the headers; a label that shares its element with an icon gets its own <span data-ut>
+const utWalk = document.createTreeWalker(previews, NodeFilter.SHOW_TEXT);
+const utNodes = [];
+while (utWalk.nextNode()) if (utWalk.currentNode.nodeValue.trim() in UT_EN) utNodes.push(utWalk.currentNode);
+utNodes.forEach(t => {
+  const p = t.parentElement;
+  if (!p.closest('header, .hdr, .frame') || p.closest('.d-nav, .m-list, .dd, .m-res, .sf, .page')) return;
+  let el = p;
+  if (p.childNodes.length > 1) { el = document.createElement('span'); p.replaceChild(el, t); el.appendChild(t); }
+  el.dataset.ut = UT_EN[t.nodeValue.trim()];
+  el.dataset.utEn = t.nodeValue.trim();
 });
 const umDd = document.getElementById('umDd'), umMenu = document.getElementById('umMenu');
 function applyUmenu() {
@@ -3838,7 +3880,10 @@ function applyUmenu() {
   umDd.querySelector('span').textContent = label;
   umDd.querySelector('img.vis').src = `assets/umenu/${ico}.svg`;
   previews.querySelectorAll('.frame').forEach(f => f.dataset.umenu = umenu);
-  previews.querySelectorAll('[data-ut]').forEach(el => el.textContent = umenu === 'ko' ? UT_KO[el.dataset.ut] : el.dataset.utEn);
+  previews.querySelectorAll('[data-ut]').forEach(el => {
+    const ut = loggedIn && el.dataset.ut === 'signin' ? 'account' : el.dataset.ut;
+    el.textContent = umenu === 'ko' ? UT_KO[ut] : ut === el.dataset.ut ? el.dataset.utEn : 'Account';
+  });
   scheduleTags();
 }
 function setUmMenu(open) {
@@ -3854,8 +3899,40 @@ umMenu.addEventListener('click', e => {
   umenu = li.dataset.v; setUmMenu(false); applyUmenu(); umDd.focus();
 });
 document.addEventListener('pointerdown', e => { if (!umMenu.hidden && !e.target.closest('.um-wrap')) setUmMenu(false); });
+const authSeg = document.getElementById('authSeg');
+authSeg.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  loggedIn = b.dataset.auth === 'in';
+  authSeg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  applyUmenu();
+});
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !umMenu.hidden) { setUmMenu(false); umDd.focus(); } });
 applyUmenu();
+
+/* ── 스크롤 depth (Figma 4412:345859): 스크롤 시 헤더 노출 방식 ── */
+var scrollMode = 'reveal'; // 'reveal' 스크롤 올릴 때 노출 | 'fixed' 항상 상단에 고정
+const SCROLL_MODES = [['reveal', '스크롤 올릴 때 노출'], ['fixed', '항상 상단에 고정']];
+const scDd = document.getElementById('scDd'), scMenu = document.getElementById('scMenu');
+function setScMenu(open) {
+  scMenu.hidden = !open; scDd.setAttribute('aria-expanded', String(open));
+  if (!open) return;
+  scMenu.innerHTML = SCROLL_MODES.map(([v, label]) =>
+    `<li role="option" data-v="${v}" aria-selected="${v === scrollMode}"><span>${label}</span><img class="check" src="assets/umenu/check.svg" alt=""></li>`).join('');
+}
+function applyScrollMode() {
+  scDd.querySelector('span').textContent = SCROLL_MODES.find(o => o[0] === scrollMode)[1];
+  if (scrollMode === 'fixed') previews.querySelectorAll('.frame.is-hdr-away').forEach(f => f.classList.remove('is-hdr-away'));
+}
+scDd.addEventListener('click', e => { e.stopPropagation(); setScMenu(scMenu.hidden); });
+scMenu.addEventListener('click', e => {
+  const li = e.target.closest('li');
+  if (!li) return;
+  scrollMode = li.dataset.v; setScMenu(false); applyScrollMode(); scDd.focus();
+});
+document.addEventListener('pointerdown', e => { if (!scMenu.hidden && !e.target.closest('.um-wrap')) setScMenu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !scMenu.hidden) { setScMenu(false); scDd.focus(); } });
+applyScrollMode();
 
 /* ── 로고 depth: 밝은 / 어두운 로고 이미지 (변경 · 삭제 · 업로드) ── */
 const logoFile = document.getElementById('logoFile');
