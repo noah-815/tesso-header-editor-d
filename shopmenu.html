@@ -739,6 +739,13 @@
     font: 400 12px/1.55 Pretendard, sans-serif;
   }
   .ctip[hidden] { display: none; }
+  /* A안: usage of the picked media tone (mediaUse), a line under its colours; nothing is locked */
+  .media-use { display: none; }
+  body.plan-fixed .media-use:not([hidden]) { display: block; margin: 4px 2px 6px; font: 400 11px/14px Pretendard, sans-serif; color: rgba(255,255,255,.72); }
+  body.plan-fixed .media-surface[data-tone="light"] .media-use { color: #414e61; }
+  body.plan-fixed .media-use.is-unused { color: #fbbf24; }
+  body.plan-fixed .media-surface[data-tone="light"] .media-use.is-unused { color: #b45309; }
+  body.plan-fixed .media-surface.is-unused .citem { opacity: .55; }
   .media-seg button.has-warn::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 5px; border-radius: 50%; background: #f59e0b; vertical-align: 2px; }
   .media-surface[data-tone="dark"] .warn { background: rgba(251,146,60,.18); color: #fdba74; }
   .ctip b { display: block; margin-bottom: 3px; font-weight: 600; color: #fdba74; }
@@ -2750,6 +2757,31 @@ const mediaLogo = () => state.logoOv[state.page] !== 'auto' ? state.logoOv[state
   : state.desk === '08' || state.desk === '09' ? 'dark' : mediaTone() === 'dark' ? 'light' : 'dark';
 // which 미디어 위 colours the page uses: 자동 follows the hero tone
 const mediaTone = () => state.tone[state.page] !== 'auto' ? state.tone[state.page] : (PAGES[state.page].hero || {}).tone || 'dark';
+// which pages draw the header over which media tone: pages that start with a hero and have 헤더 표시 · 겹침 on
+function mediaUse() {
+  const use = { dark: [], light: [] };
+  if (!DESKS[state.desk].overlap) return use;
+  const names = Object.fromEntries([...document.getElementById('page').options].map(o => [o.value, o.textContent.trim()]));
+  for (const [p, def] of Object.entries(PAGES)) {
+    if (!def.hero || !state.overlap[p]) continue;
+    const tone = state.tone[p] !== 'auto' ? state.tone[p] : def.hero.tone || 'dark';
+    use[tone].push(names[p] || p);
+  }
+  return use;
+}
+// A안: a line under the picked tone's colours when no page uses it
+function syncMediaUse() {
+  const seg = document.getElementById('mediaSeg'), note = document.getElementById('mediaUse');
+  if (!seg || !note) return;
+  const use = mediaUse(), none = !use.dark.length && !use.light.length;
+  const pages = use[state.mediaSide], toneName = state.mediaSide === 'dark' ? '어두운' : '밝은';
+  note.textContent = none ? '지금은 헤더를 미디어 위에 겹쳐 쓰는 페이지가 없어요. 헤더 표시에서 겹침을 켜면 적용돼요.'
+    : pages.length ? ''
+    : `지금은 이 컬러를 쓰는 페이지가 없어요. ${toneName} 미디어로 시작하는 페이지에 헤더를 겹치면 적용돼요.`;
+  note.classList.toggle('is-unused', !pages.length);
+  note.hidden = !!pages.length; // only when no page uses the picked tone
+  seg.closest('.media-surface')?.classList.toggle('is-unused', !pages.length);
+}
 
 function tokenVars() {
   const c = effColors();
@@ -3214,6 +3246,9 @@ itemsEl.querySelector(`.item-group[data-group="${ROLES.findIndex(r => r.group ==
   const g = itemsEl.querySelector('.item-group.is-media'), surface = document.createElement('div');
   surface.className = 'media-surface';
   g.querySelectorAll(':scope > .media-seg, :scope > .citem').forEach(el => surface.appendChild(el));
+  // A안: where the picked tone is used (syncMediaUse)
+  const use = Object.assign(document.createElement('p'), { className: 'media-use', id: 'mediaUse' });
+  surface.appendChild(use);
   g.appendChild(surface);
 }
 
@@ -3713,6 +3748,7 @@ function syncEditor() {
     b.title = warn ? '잘 안 보이는 컬러가 있어요' : '';
   });
   itemsEl.querySelector('.media-surface').dataset.tone = state.mediaSide;
+  syncMediaUse();
   scheduleTags();
   const logoWarn = document.getElementById('logoWarn'), li = logoIssue();
   logoWarn.hidden = !li; logoWarn.dataset.tip = li || '';
@@ -3847,6 +3883,7 @@ function syncDisplay() {
   badge.querySelector('b').textContent = !canOverlap() ? '겹칠 수 없음' : overlaps() ? '겹침' : '기본';
   document.getElementById('overlap').checked = !!state.overlap[state.page];
   document.getElementById('ovColors').classList.toggle('is-hidden', !state.overlap[state.page]);
+  syncMediaUse();
   document.querySelectorAll('.pick').forEach(b => {
     const k = b.dataset.pick;
     b.querySelector('b').textContent = PICKS[k].list.find(([v]) => v === state[PICKS[k].field][state.page])[1];
