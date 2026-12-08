@@ -381,7 +381,6 @@
   body.plan-fixed.fixed-open[data-fixed-sv="search"] .frame .sf { pointer-events: auto; }
   /* B안: the 기본 ~ 스크롤 toggle only in the 색상 depth */
   body:not([data-depth="depthColor"]) #scrollSeg { display: none; }
-  body:not([data-depth="depthUmenu"]) #authSeg { display: none; }
   .stage-tools > .display-wrap { justify-self: end; grid-column: 3; }
   .display-wrap[hidden] { display: none; }
   /* 화면별 보기: pick the screen, the panel lists only its colours */
@@ -1992,11 +1991,6 @@
     <button type="button" data-sv="menu" aria-pressed="false">메뉴</button>
     <button type="button" data-sv="search" aria-pressed="false">검색</button>
         <button type="button" data-sv="scroll" aria-pressed="false">스크롤</button>
-      </div>
-      <!-- 상점 메뉴 표기: 로그인 전 (Sign in) / 로그인 후 (Account) -->
-      <div class="view-seg text-seg" id="authSeg" role="group" aria-label="미리보기 로그인 상태">
-        <button type="button" data-auth="out" aria-pressed="true">로그인 전</button>
-        <button type="button" data-auth="in" aria-pressed="false">로그인 후</button>
       </div>
       </div>
       <!-- 헤더 표시: only for headers that can sit over the hero -->
@@ -3866,7 +3860,7 @@ const UMENU = [
 const UT_KO = { search: '검색', signin: '로그인', bag: '장바구니 (0)', account: '마이페이지', menu: '메뉴', close: '닫기' };
 const UT_EN = { 'Search': 'search', 'Sign in': 'signin', 'Bag (0)': 'bag', 'Account': 'account', 'Menu': 'menu', 'Close': 'close' };
 var umenu = 'cap';
-var loggedIn = false; // 로그인 후: Sign in → Account (마이페이지)
+var loggedIn = false; // the preview always shows the signed-out header (Sign in); true would show Account (마이페이지)
 // tag every label text in the headers; a label that shares its element with an icon gets its own <span data-ut>
 const utWalk = document.createTreeWalker(previews, NodeFilter.SHOW_TEXT);
 const utNodes = [];
@@ -3905,7 +3899,8 @@ function utFlash(targets) {
 }
 /* which screens show the shop menu as text: every pane is switched through 기본 · 메뉴 · 검색 for one moment (like the
    B안 probe) and the labels it draws are collected. Cached per design; the note under the dropdown says where it applies. */
-let utCache = null; // { pk, d: [ut, …], m: [ut, …] }
+let utCache = null; // { pk, d: [ut, …] desktop header bar, m: [ut, …] mobile header bar, menu: [ut, …] opened menu (drawer · panel) }
+const utInBar = el => !!el.closest('.hdr-bar');
 function utProbe() {
   const pk = pairKey();
   if (utCache && utCache.pk === pk) return utCache;
@@ -3914,10 +3909,15 @@ function utProbe() {
   const frames = panes.map(p => q(p, '.frame'));
   panes.forEach(p => { p.node.hidden = false; });
   frames.forEach(f => f.classList.add('is-probing'));
-  const found = panes.map(() => new Set());
+  // header bar: whatever any state draws in the bar (Menu turns into Close when open); menu: the opened drawer / panel
+  const bar = panes.map(() => new Set()), menu = new Set();
   for (const view of ['default', 'menu', 'search']) {
     panes.forEach(p => p.setView(view));
-    frames.forEach((f, i) => f.querySelectorAll('[data-ut]').forEach(el => { if (utOnScreen(el)) found[i].add(el.dataset.ut); }));
+    frames.forEach((f, i) => f.querySelectorAll('[data-ut]').forEach(el => {
+      if (!utOnScreen(el)) return;
+      if (utInBar(el)) bar[i].add(el.dataset.ut);
+      else if (view === 'menu') menu.add(el.dataset.ut);
+    }));
   }
   panes.forEach((p, i) => {
     p.setView(state.view, lastViewOpts);
@@ -3927,17 +3927,24 @@ function utProbe() {
   });
   panes.forEach(p => p.render());
   frames.forEach(f => { getComputedStyle(f).color; f.classList.remove('is-probing'); });
-  return utCache = { pk, d: [...found[0]], m: [...found[1]] };
+  return utCache = { pk, d: [...bar[0]], m: [...bar[1]], menu: [...menu] };
 }
 function syncUmNote() {
   const note = document.getElementById('umNote');
   if (document.body.dataset.depth !== 'depthUmenu') return;
-  const { d, m } = utProbe();
-  const mWhat = m.length && m.every(u => u === 'menu' || u === 'close') ? '모바일 메뉴 버튼' : '모바일 메뉴';
+  const { d, m, menu } = utProbe();
+  const btnOnly = list => list.every(u => u === 'menu' || u === 'close');
+  // 과/와 · 의 after the name: 버튼 ends in a consonant, 헤더 in a vowel
+  const where = (dev, list) => btnOnly(list) ? [`${dev} 메뉴 버튼`, '과'] : [`${dev} 헤더`, '와'];
+  const one = (iconDev, dev, list) => {
+    const [name, and] = where(dev, list);
+    return `${iconDev} 헤더 바에는 아이콘으로 표시돼서, ${menu.length ? name + and + ' 펼친 메뉴' : name}의 글자에 적용돼요.`;
+  };
   const text = d.length && m.length ? ''
-    : !d.length && !m.length ? '이 디자인은 상점 메뉴가 아이콘으로 표시돼서 표기 방식이 적용되지 않아요.'
-    : m.length ? `데스크톱은 아이콘으로 표시돼서 ${mWhat}에만 적용돼요.`
-    : '모바일은 아이콘으로 표시돼서 데스크톱 메뉴에만 적용돼요.';
+    : d.length ? one('모바일', '데스크톱', d)
+    : m.length ? one('데스크톱', '모바일', m)
+    : menu.length ? '헤더 바에는 아이콘으로 표시돼서, 메뉴를 펼쳤을 때 보이는 글자에 적용돼요.'
+    : '이 디자인은 상점 메뉴가 아이콘으로만 표시돼서 표기 방식이 적용되지 않아요.';
   note.textContent = text; note.hidden = !text;
 }
 function applyUmenu() {
@@ -3961,21 +3968,27 @@ umDd.addEventListener('click', e => { e.stopPropagation(); setUmMenu(umMenu.hidd
 umMenu.addEventListener('click', e => {
   const li = e.target.closest('li');
   if (!li) return;
-  // the labels on screen now (로그인 전/후 as the preview shows it): the ones whose text changes get the swatch highlight
-  const shown = [...previews.querySelectorAll('[data-ut]')].filter(utOnScreen).map(el => [el, el.innerText]);
+  const was = umenu;
   umenu = li.dataset.v; setUmMenu(false); applyUmenu(); umDd.focus();
-  const changed = shown.filter(([el, was]) => el.innerText !== was).map(([el]) => ({ el, frame: el.closest('.frame') }));
-  if (changed.length) utFlash(changed);
+  if (umenu === was) return;
+  // the labels whose text changes get the swatch highlight
+  const changed = [...previews.querySelectorAll('[data-ut]')].filter(el => utShows(el, was) !== utShows(el, umenu));
+  const target = list => list.filter(utOnScreen).map(el => ({ el, frame: el.closest('.frame') }));
+  const now = target(changed);
+  if (now.length) return utFlash(now);
+  // only the opened menu has them: switch the preview to 메뉴 (like a swatch does; it stays there) and highlight inside
+  if (!changed.some(el => !utInBar(el) && !el.closest('[hidden]'))) return; // (a screen hidden by 보기 doesn't count)
+  setView('menu');
+  const mode = umenu;
+  setTimeout(() => { if (umenu === mode) { const t = target(changed.filter(el => !utInBar(el))); if (t.length) utFlash(t); } }, 500);
 });
+// the text a label shows in a 표기 방식 (as drawn: text-transform included)
+function utShows(el, mode) {
+  const ut = loggedIn && el.dataset.ut === 'signin' ? 'account' : el.dataset.ut;
+  const en = ut === el.dataset.ut ? el.dataset.utEn : 'Account';
+  return mode === 'ko' ? UT_KO[ut] : mode === 'upper' ? en.toUpperCase() : mode === 'lower' ? en.toLowerCase() : en;
+}
 document.addEventListener('pointerdown', e => { if (!umMenu.hidden && !e.target.closest('.um-wrap')) setUmMenu(false); });
-const authSeg = document.getElementById('authSeg');
-authSeg.addEventListener('click', e => {
-  const b = e.target.closest('button');
-  if (!b) return;
-  loggedIn = b.dataset.auth === 'in';
-  authSeg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-  applyUmenu();
-});
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !umMenu.hidden) { setUmMenu(false); umDd.focus(); } });
 applyUmenu();
 
