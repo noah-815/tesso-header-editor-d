@@ -2538,8 +2538,8 @@ const ROLES = [
     to: { '04': ['navActive'], '10': ['s10Active'] }, inc: { '04': '선택된 칩 텍스트', '10': '선택된 칩 텍스트 · 전체보기 버튼' } },
   { key: 'line', token: 'header/border', label: '구분선', on: ON.border,
     // 구분선 only in the search (검색창 선): named 검색창 구분선
-    labelBy: { '*': '검색창 구분선', '03': '구분선', '07': '구분선', '12': '구분선' }, view: 'search', viewBy: { '03': 'default', '07': 'default' },
-    opts: { empty: true }, optsBy: { '03': { solid: true }, '07': { solid: true } },
+    labelBy: { '*': '검색창 구분선', '03': '구분선', '07': '구분선', '12': '구분선' }, view: 'search', viewBy: { '03': 'menu', '07': 'default' }, // Set 03 draws it only on top of the opened menu / search panel
+    opts: { empty: true }, optsBy: { '07': { solid: true } },
     to: { '*': ['borderInactive', 'menuBorder'], '03': ['border', 'borderInactive'], '07': ['border', 'borderInactive', 'menuBorder'] },
     inc: { '*': '검색창 선', '03': '하단선', '07': '하단선, 검색창 선', '12': '메뉴 구분선, 검색창 선' } },
 
