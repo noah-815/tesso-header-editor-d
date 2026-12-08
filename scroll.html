@@ -382,7 +382,9 @@
   /* B안: the 기본 ~ 스크롤 toggle only in the 색상 depth */
   body:not([data-depth="depthColor"]) #scrollSeg { display: none; }
   .stage-tools > .display-wrap { justify-self: end; grid-column: 3; }
+  .stage-tools > #scrollSeg { grid-column: 2; justify-self: center; }
   .display-wrap[hidden] { display: none; }
+  .tbd-tag { flex: none; margin-left: 2px; padding: 2px 5px; border-radius: 4px; background: #fff1e6; color: #d9480f; font: 700 10px/12px Pretendard, sans-serif; letter-spacing: .02em; }
   /* 화면별 보기: pick the screen, the panel lists only its colours */
   .screen-seg { display: flex; gap: 2px; padding: 3px; border-radius: 8px; background: #e3e6ea; }
   .screen-seg[hidden] { display: none; }
@@ -471,7 +473,7 @@
   .menu-item span { flex: 1; }
   .menu-item > svg { width: 16px; height: 16px; color: #0a0a0a; flex: none; }
   /* editor depth 2 */
-  .depth-head { display: flex; align-items: center; gap: 4px; height: 56px; padding: 0 16px 0 12px; border-bottom: 1px solid var(--ui-line); }
+  .depth-head { display: flex; align-items: center; gap: 4px; height: 56px; padding: 0 16px 0 12px; } /* no line under the title (Figma 4412:394084) */
   .depth-head h2 { margin: 0; font: 700 15px/1.5 Pretendard, sans-serif; }
   .back-btn {
     width: 32px; height: 32px; border: 0; border-radius: 6px; background: transparent; cursor: pointer;
@@ -664,7 +666,9 @@
   .scroller { position: absolute; inset: 0; overflow-y: auto; container-type: size; }
 
   /* ── 컬러 항목: one row per token, grouped like the Figma table ── */
-  .item-group + .item-group { margin-top: 26px; }
+  /* 26px between groups — counted from a group that shows: a hidden first group (헤더 겹침) leaves no gap above 헤더 */
+  .item-group:not([hidden]) ~ .item-group { margin-top: 26px; }
+  #depthColor > .group { padding-top: 16px; } /* title → first group as in Figma 4540:396232 */
   /* 헤더 겹침 sits apart from the rest: a full-bleed line under it */
   .item-group.is-media::after { content: ""; display: block; height: 1px; margin: 26px -20px 0; background: var(--ui-line); }
   /* C1: an inset line between 헤더 · 펼친 메뉴 · 검색 · backdrop · 로고 컬러 */
@@ -690,7 +694,7 @@
   }
   .color-tabs button[aria-selected="true"] { font-weight: 500; color: #000; border-bottom-color: #000; }
   .color-tabs button:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: -2px; }
-  .ctab-desc { margin: 0; padding: 20px 20px 0; font: 400 12px/18px Pretendard, sans-serif; color: #414e61; white-space: pre-line; }
+  .ctab-desc { margin: 0; padding: 16px 20px 0; font: 400 12px/18px Pretendard, sans-serif; color: #414e61; white-space: pre-line; }
   body.has-ctabs[data-ctab="normal"] #depthColor .group { padding-top: 20px; }
   /* group header: Figma color/groupHeader */
   body.has-ctabs .item-group h3 { font-size: 12px; line-height: 18px; font-weight: 600; color: #000; }
@@ -2036,17 +2040,17 @@
         <button type="button" data-vm="desktop" aria-pressed="false" aria-label="데스크탑만 보기" title="데스크탑"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M2.50001 2.49992C2.03977 2.49992 1.66667 2.87301 1.66667 3.33326V13.1667C1.66667 13.6269 2.03976 14 2.5 14H9.33333V16.1666H6.66663C6.29844 16.1666 5.99996 16.4651 5.99996 16.8333C5.99996 17.2014 6.29844 17.4999 6.66663 17.4999H13.3333C13.7015 17.4999 14 17.2014 14 16.8333C14 16.4651 13.7015 16.1666 13.3333 16.1666H10.6667V14H17.5C17.9602 14 18.3333 13.6269 18.3333 13.1667V3.33351C18.3333 2.87328 17.9602 2.50018 17.5 2.50018L2.50001 2.49992ZM3 3.83333H17V12.6667H3V3.83333Z"/></svg></button>
         <button type="button" data-vm="mobile" aria-pressed="false" aria-label="모바일만 보기" title="모바일"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M8.74996 13.5C8.38177 13.5 8.08329 13.7984 8.08329 14.1666C8.08329 14.5348 8.38177 14.8333 8.74996 14.8333H11.25C11.6181 14.8333 11.9166 14.5348 11.9166 14.1666C11.9166 13.7984 11.6181 13.5 11.25 13.5H8.74996Z"/><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M4.99999 1.66672C4.53976 1.66673 4.16667 2.03982 4.16667 2.50006V17.5C4.16667 17.9602 4.53976 18.3333 5 18.3333H15C15.4602 18.3333 15.8333 17.9602 15.8333 17.5V2.5C15.8333 2.03976 15.4602 1.66666 15 1.66666L4.99999 1.66672ZM5.5 3H14.5V17H5.5V3Z"/></svg></button>
       </div>
-      <!-- B안: the preview doesn't scroll; 기본 / 스크롤 shows the top or the scrolled screen -->
+      </div>
+      <!-- A안 (기본/스크롤): centred over the preview area; the preview doesn't scroll; 기본 / 스크롤 shows the top or the scrolled screen -->
       <div class="view-seg text-seg" id="scrollSeg" role="group" aria-label="미리보기 스크롤 상태" hidden>
         <button type="button" data-sv="default" aria-pressed="true">기본</button>
     <button type="button" data-sv="menu" aria-pressed="false">메뉴</button>
     <button type="button" data-sv="search" aria-pressed="false">검색</button>
         <button type="button" data-sv="scroll" aria-pressed="false">스크롤</button>
       </div>
-      </div>
       <!-- 헤더 표시: only for headers that can sit over the hero -->
       <div class="display-wrap" id="displayWrap" hidden>
-        <button type="button" class="tool-select tool-btn" id="displayBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="displayPop"><span>헤더 표시</span><span class="ov-badge" id="displayBadge"><i></i><b></b></span><svg class="caret" viewBox="0 0 14 14" aria-hidden="true"><path fill="currentColor" d="M9.26333 5.41917L7 7.6825L4.73667 5.41917C4.50917 5.19167 4.14167 5.19167 3.91417 5.41917C3.68667 5.64667 3.68667 6.01417 3.91417 6.24167L6.59167 8.91917C6.81917 9.14667 7.18667 9.14667 7.41417 8.91917L10.0917 6.24167C10.3192 6.01417 10.3192 5.64667 10.0917 5.41917C9.86417 5.1975 9.49083 5.19167 9.26333 5.41917Z"/></svg></button>
+        <button type="button" class="tool-select tool-btn" id="displayBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="displayPop"><span>헤더 표시</span><span class="tbd-tag">TBD</span><span class="ov-badge" id="displayBadge"><i></i><b></b></span><svg class="caret" viewBox="0 0 14 14" aria-hidden="true"><path fill="currentColor" d="M9.26333 5.41917L7 7.6825L4.73667 5.41917C4.50917 5.19167 4.14167 5.19167 3.91417 5.41917C3.68667 5.64667 3.68667 6.01417 3.91417 6.24167L6.59167 8.91917C6.81917 9.14667 7.18667 9.14667 7.41417 8.91917L10.0917 6.24167C10.3192 6.01417 10.3192 5.64667 10.0917 5.41917C9.86417 5.1975 9.49083 5.19167 9.26333 5.41917Z"/></svg></button>
         <div class="pop" id="displayPop" role="dialog" aria-label="헤더 표시" hidden>
           <div class="pop-row">
             <div>
@@ -3449,9 +3453,23 @@ function hlDraw() {
   for (const { el, frame } of hl.targets) {
     const d = hlDrawn(el, frame);
     if (!d) continue;
-    const [x1, y1, x2, y2] = d;
+    let [x1, y1, x2, y2] = d;
+    const surface = HL_OWN_HIT(el);
+    // a text element (a padded menu row) is boxed around its text, like a label span
+    const t = surface || el.closest('.sf') ? null : hlTextBox(el, frame);
+    if (t) [x1, y1, x2, y2] = t;
     // the search field gets 6px above and below
-    rects.push({ frame, x1, y1, x2, y2, oy: el.closest('.sf') ? 8 : 5, surface: HL_OWN_HIT(el) });
+    rects.push({ el, frame, x1, y1, x2, y2, oy: el.closest('.sf') ? 8 : 5, surface });
+  }
+  // text and icon on one row of an opened menu (accordion label + its + / chevron) get one box
+  for (let merged = true; merged;) {
+    merged = false;
+    for (let i = 0; i < rects.length && !merged; i++) for (let j = i + 1; j < rects.length; j++) {
+      const a = rects[i], b = rects[j];
+      if (!hlSameRow(a, b)) continue;
+      Object.assign(a, { x1: Math.min(a.x1, b.x1), y1: Math.min(a.y1, b.y1), x2: Math.max(a.x2, b.x2), y2: Math.max(a.y2, b.y2), oy: Math.max(a.oy, b.oy) });
+      rects.splice(j, 1); merged = true; break;
+    }
   }
   // surfaces (not text · icons) that touch or overlap — header bar + the menu / search panel under it — get one box
   for (let merged = true; merged;) {
@@ -3466,6 +3484,7 @@ function hlDraw() {
   // 3px clear of the element, then the 2px line: the element's own edge (구분선, 테두리) stays visible
   const o = 5;
   const boxes = rects.map(r => [r.x1 - o, r.y1 - r.oy, r.x2 - r.x1 + o * 2, r.y2 - r.y1 + r.oy * 2]);
+  hlSeparate(boxes, rects);
   while (hlLayer.children.length < boxes.length) hlLayer.appendChild(Object.assign(document.createElement('div'), { className: 'hl-box' }));
   while (hlLayer.children.length > boxes.length) hlLayer.lastChild.remove();
   boxes.forEach(([x, y, w, h], i) => Object.assign(hlLayer.children[i].style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }));
@@ -3477,6 +3496,49 @@ function hlShow(key) {
   hlDraw();
   // the preview may still be switching screens (menu · search open): probe again once it settles
   hl.timer = setTimeout(() => { if (hl && hl.key === key) hl.targets = hlProbe(key); }, 450);
+}
+// the box of an element's own text (its direct text nodes), clipped to the frame; null when it has none
+function hlTextBox(el, frame) {
+  let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+  for (const n of el.childNodes) {
+    if (n.nodeType !== 3 || !n.textContent.trim()) continue;
+    const rg = document.createRange(); rg.selectNodeContents(n);
+    for (const r of rg.getClientRects()) if (r.width && r.height) { x1 = Math.min(x1, r.left); y1 = Math.min(y1, r.top); x2 = Math.max(x2, r.right); y2 = Math.max(y2, r.bottom); }
+  }
+  if (x1 === Infinity) return null;
+  const f = frame.getBoundingClientRect();
+  x1 = Math.max(x1, f.left); y1 = Math.max(y1, f.top); x2 = Math.min(x2, f.right); y2 = Math.min(y2, f.bottom);
+  return x2 - x1 < 2 || y2 - y1 < 2 ? null : [x1, y1, x2, y2];
+}
+// two text / icon boxes on one row of an opened menu: outside the header bar, vertically centred together,
+// and the nearest element holding both is a single row (not a column list or the whole panel)
+function hlSameRow(a, b) {
+  if (a.frame !== b.frame || a.surface || b.surface || a.el.closest('.hdr-bar') || b.el.closest('.hdr-bar')) return false;
+  const ha = a.y2 - a.y1, hb = b.y2 - b.y1, h = Math.max(ha, hb);
+  if (Math.abs((a.y1 + a.y2) / 2 - (b.y1 + b.y2) / 2) > h / 2) return false;
+  let p = a.el.parentElement;
+  while (p && !p.contains(b.el)) p = p.parentElement;
+  if (!p || p === a.frame || p.classList.contains('frame')) return false;
+  return p.getBoundingClientRect().height <= Math.max(h * 2.6, h + 28);
+}
+// boxes [x, y, w, h] that overlap each other in one frame: the shared edge goes halfway, 2px apart, so no lines cross
+function hlSeparate(boxes, rects) {
+  const gap = 2;
+  for (let i = 0; i < boxes.length; i++) for (let j = 0; j < boxes.length; j++) {
+    if (i === j || rects[i].frame !== rects[j].frame) continue;
+    const a = boxes[i], b = boxes[j];
+    const ox = Math.min(a[0] + a[2], b[0] + b[2]) - Math.max(a[0], b[0]), oy = Math.min(a[1] + a[3], b[1] + b[3]) - Math.max(a[1], b[1]);
+    if (ox <= -gap || oy <= -gap) continue;
+    const inside = (p, q) => p[0] >= q[0] && p[1] >= q[1] && p[0] + p[2] <= q[0] + q[2] && p[1] + p[3] <= q[1] + q[3];
+    if (inside(a, b) || inside(b, a)) continue; // one box around another: both stay
+    if (oy <= ox && a[1] < b[1]) { // a above b
+      const mid = (a[1] + a[3] + b[1]) / 2, ab = mid - gap / 2, bt = mid + gap / 2;
+      a[3] = ab - a[1]; b[3] = b[1] + b[3] - bt; b[1] = bt;
+    } else if (oy > ox && a[0] < b[0]) { // a left of b
+      const mid = (a[0] + a[2] + b[0]) / 2, ar = mid - gap / 2, bl = mid + gap / 2;
+      a[2] = ar - a[0]; b[2] = b[0] + b[2] - bl; b[0] = bl;
+    }
+  }
 }
 // an element is drawn when it's visible and at least 2px of it is inside the frame: its clipped box, else null
 function hlDrawn(el, frame) {
@@ -3588,7 +3650,8 @@ document.getElementById('cpBlurRange').addEventListener('input', e => {
   cpPaint(); syncEditor(); renderAll();
 });
 document.addEventListener('pointerdown', e => {
-  if (!cp.el.hidden && !cp.el.contains(e.target) && !e.target.closest('.swatch')) closePicker();
+  // a swatch or its row's label opens the next item itself: closing first would jump the preview back to 기본 and flash
+  if (!cp.el.hidden && !cp.el.contains(e.target) && !e.target.closest('.swatch, .citem')) closePicker();
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closePicker(); });
 document.querySelector('.editor').addEventListener('scroll', closePicker);
