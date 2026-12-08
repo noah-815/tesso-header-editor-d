@@ -708,7 +708,7 @@
     height: var(--hdr-h); padding: 0 var(--pad-x);
     background: var(--header-background); color: var(--header-nav);
     -webkit-backdrop-filter: blur(var(--header-blur, 0px)); backdrop-filter: blur(var(--header-blur, 0px));
-    transition: background-color .25s ease, color .25s ease;
+    transition: background-color .2s ease, color .2s ease;
   }
   /* logo inlined as data URI: file:// pages block CSS masks loaded from disk */
   .hdr-logo {
@@ -735,15 +735,15 @@
     position: absolute; left: 0; top: 100%; min-width: 132px; padding: 8px 0 12px;
     background: var(--header-background); color: var(--header-menu-nav);
     display: flex; flex-direction: column; align-items: flex-start;
-    opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s linear .2s, background-color .25s ease;
+    opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s linear .2s, background-color .2s ease;
   }
   .dd a { padding: 6px 16px 6px 8px; color: inherit; text-decoration: none; text-transform: capitalize; }
   .dd a:hover, .dd.show-hover a:nth-child(4) { color: var(--header-menu-nav-hover); }
-  .hdr.is-open .dd { opacity: 1; visibility: visible; transition: opacity .2s ease, visibility 0s, background-color .25s ease; }
+  .hdr.is-open .dd { opacity: 1; visibility: visible; transition: opacity .2s ease, visibility 0s, background-color .2s ease; }
   .dim {
     position: absolute; left: 0; right: 0; bottom: 0; top: var(--hdr-h); z-index: 2; background: var(--header-backdrop);
     -webkit-backdrop-filter: blur(var(--backdrop-blur, 0px)); backdrop-filter: blur(var(--backdrop-blur, 0px));
-    opacity: 0; pointer-events: none; transition: opacity .25s ease;
+    opacity: 0; pointer-events: none; transition: opacity .2s ease;
   }
   .frame.is-dimmed .dim { opacity: 1; }
 
@@ -777,9 +777,9 @@
     position: absolute; left: 0; right: 0; top: 100%; z-index: 2; height: calc(1080px - var(--hdr-h));
     padding: 36px var(--pad-x) 40px; overflow-y: auto; scrollbar-width: none;
     background: var(--header-background); opacity: 0; visibility: hidden;
-    transition: opacity .2s ease, visibility 0s linear .2s, background-color .25s ease;
+    transition: opacity .2s ease, visibility 0s linear .2s, background-color .2s ease;
   }
-  .hdr.is-search .d-search { opacity: 1; visibility: visible; transition: opacity .2s ease, visibility 0s, background-color .25s ease; }
+  .hdr.is-search .d-search { opacity: 1; visibility: visible; transition: opacity .2s ease, visibility 0s, background-color .2s ease; }
   .d-search .res { margin-top: 48px; }
   .d-search.is-empty .res { display: none; }
   .d-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 28px; }
@@ -827,9 +827,9 @@
     position: absolute; left: 0; right: 0; top: 100%; height: calc(844px - var(--hdr-h)); z-index: 2;
     display: flex; flex-direction: column; padding: 0 16px 24px; overflow-y: auto; scrollbar-width: none;
     background: var(--header-background); color: var(--header-menu-nav);
-    opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s linear .2s, background-color .25s ease;
+    opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s linear .2s, background-color .2s ease;
   }
-  .hdr.is-menu .m-panel { opacity: 1; visibility: visible; transition: opacity .2s ease, visibility 0s, background-color .25s ease; }
+  .hdr.is-menu .m-panel { opacity: 1; visibility: visible; transition: opacity .2s ease, visibility 0s, background-color .2s ease; }
   .m-panel .sf { padding-top: 16px; }
   .m-res { margin-top: 28px; }
   .m-res ul { margin: 18px 0 0; padding: 0; list-style: none; color: var(--header-search-result); }
@@ -1464,7 +1464,7 @@
   .frame:not(.m)[data-desk="04"] .hdr-logo { width: 90px; height: 20px; }
   .frame:not(.m)[data-desk="04"] .d-nav {
     top: 50%; height: auto; transform: translate(-50%, -50%); gap: 0; padding: 4px; border-radius: 9999px;
-    background: var(--s4-bg); -webkit-backdrop-filter: blur(var(--chip-blur)); backdrop-filter: blur(var(--chip-blur)); transition: background-color .25s ease;
+    background: var(--s4-bg); -webkit-backdrop-filter: blur(var(--chip-blur)); backdrop-filter: blur(var(--chip-blur)); transition: background-color .2s ease;
   }
   .frame:not(.m)[data-desk="04"] .d-nav > .hdr-item { height: auto; padding: 12px 18px; border-radius: 9999px; font: 500 14px/1.2 Inter, sans-serif; transition: background-color .2s ease, color .2s ease; }
   .frame:not(.m)[data-desk="04"] .hdr-item[data-dd] { position: static; }
@@ -1473,7 +1473,7 @@
   .frame:not(.m)[data-desk="04"] .d-txt { display: none; }
   .frame:not(.m)[data-desk="04"] .d-ico {
     display: flex; justify-content: center; width: 49px; height: 49px; padding: 0; border-radius: 50%;
-    background: var(--s4-bg); -webkit-backdrop-filter: blur(var(--chip-blur)); backdrop-filter: blur(var(--chip-blur)); transition: background-color .25s ease;
+    background: var(--s4-bg); -webkit-backdrop-filter: blur(var(--chip-blur)); backdrop-filter: blur(var(--chip-blur)); transition: background-color .2s ease;
   }
   .frame:not(.m)[data-desk="04"] .d-ico svg { width: 26px; height: 26px; }
   /* Set 04 + E: cart badge on the bag icon's top-right corner, kept inside the circle (임시 — not in the Figma frames yet) */
@@ -1513,7 +1513,7 @@
   .frame.m[data-pair="E"] { --hdr-h: 76px; }
   .frame[data-pair="E"] .hdr-logo { position: static; transform: none; }
   .frame[data-pair="E"] .m-right { gap: 4px; }
-  .frame[data-pair="E"] .m-right > .mb { height: auto; transition: background-color .25s ease, color .25s ease; }
+  .frame[data-pair="E"] .m-right > .mb { height: auto; transition: background-color .2s ease, color .2s ease; }
   .frame[data-pair="E"] .m-right > .mb:not(.only-e) { width: 36px; min-width: 0; height: 36px; border-radius: 50%; background: var(--s4-bg); -webkit-backdrop-filter: blur(var(--chip-blur)); backdrop-filter: blur(var(--chip-blur)); }
   .frame[data-pair="E"] .m-right > .mb:not(.only-e) svg { width: 16px; height: 16px; }
   .frame[data-pair="E"] .m-right > .only-e { height: 40px; padding: 0 16px; border-radius: 9999px; font: 500 13px/1.2 Inter, sans-serif; background: var(--s4-bg); -webkit-backdrop-filter: blur(var(--chip-blur)); backdrop-filter: blur(var(--chip-blur)); }
@@ -1565,18 +1565,18 @@
   .frame:not(.m)[data-layout="11"] .d-dim {
     display: block; position: absolute; left: 0; top: 0; width: 100%; height: 1080px; z-index: 4; background: var(--header-backdrop);
     -webkit-backdrop-filter: blur(var(--backdrop-blur, 0px)); backdrop-filter: blur(var(--backdrop-blur, 0px));
-    opacity: 0; pointer-events: none; transition: opacity .25s ease;
+    opacity: 0; pointer-events: none; transition: opacity .2s ease;
   }
   .frame:not(.m)[data-layout="11"] .hdr:is(.is-open, .is-search) .d-dim { opacity: 1; pointer-events: auto; }
   .frame:not(.m)[data-layout="11"] .d-drawer, .frame:not(.m)[data-layout="11"] .d-search {
     position: absolute; top: 0; z-index: 5; width: 440px; height: 1080px; padding: 0; overflow-y: auto; scrollbar-width: none;
     background: var(--header-background); opacity: 0; visibility: hidden;
-    transition: opacity .2s ease, transform .25s ease, visibility 0s linear .25s, background-color .25s ease;
+    transition: opacity .2s ease, transform .25s ease, visibility 0s linear .25s, background-color .2s ease;
   }
   .frame:not(.m)[data-layout="11"] .d-drawer { left: 0; display: flex; flex-direction: column; color: var(--header-menu-nav); transform: translateX(-24px); }
   .frame:not(.m)[data-layout="11"] .d-search { left: auto; right: 0; display: flex; flex-direction: column; transform: translateX(24px); }
   .frame:not(.m)[data-layout="11"] .hdr.is-open .d-drawer, .frame:not(.m)[data-layout="11"] .hdr.is-search .d-search {
-    opacity: 1; visibility: visible; transform: none; transition: opacity .2s ease, transform .25s ease, visibility 0s, background-color .25s ease;
+    opacity: 1; visibility: visible; transform: none; transition: opacity .2s ease, transform .25s ease, visibility 0s, background-color .2s ease;
   }
   .frame:not(.m)[data-layout="11"] :is(.dw-head, .ds-head) { display: flex; align-items: center; flex: none; height: 64px; padding: 0 28px; color: var(--header-nav); order: -1; }
   .frame:not(.m)[data-layout="11"] .ds-head { justify-content: flex-end; }
@@ -1614,7 +1614,7 @@
   .m-dim {
     position: absolute; left: 0; top: 0; width: 100%; height: 844px; z-index: 4; background: var(--header-backdrop);
     -webkit-backdrop-filter: blur(var(--backdrop-blur, 0px)); backdrop-filter: blur(var(--backdrop-blur, 0px));
-    opacity: 0; pointer-events: none; transition: opacity .25s ease;
+    opacity: 0; pointer-events: none; transition: opacity .2s ease;
   }
   .frame[data-pair="I"] .hdr.is-menu:not(.is-search) .m-dim { opacity: 1; pointer-events: auto; }
   .frame[data-pair="I"] .m-panel:not(.is-search-mode) { top: 0; right: auto; width: 330px; height: 844px; z-index: 5; padding-top: 0; }
@@ -1693,9 +1693,9 @@
     position: absolute; left: 0; right: 0; top: 0; z-index: 2; height: 1080px;
     display: flex; padding: calc(var(--hdr-h) + 20px) 37px 20px; background: var(--header-background); color: var(--header-menu-nav);
     clip-path: inset(0 0 100% 0); visibility: hidden;
-    transition: clip-path .4s var(--ease-in), visibility 0s linear .4s, background-color .25s ease;
+    transition: clip-path .4s var(--ease-in), visibility 0s linear .4s, background-color .2s ease;
   }
-  .frame:not(.m)[data-desk="14"] .hdr.is-open .d-mega { clip-path: inset(0); visibility: visible; transition: clip-path .8s var(--ease-in-out), visibility 0s, background-color .25s ease; }
+  .frame:not(.m)[data-desk="14"] .hdr.is-open .d-mega { clip-path: inset(0); visibility: visible; transition: clip-path .8s var(--ease-in-out), visibility 0s, background-color .2s ease; }
   .mg-1, .mg-2 { display: flex; flex-direction: column; align-items: flex-start; }
   .mg-1 { width: 555px; flex: none; }
   /* depth 1: stagger in (translateY 10px → 0 + opacity · 600ms · 100ms apart); reset once the panel has closed */
@@ -1715,15 +1715,15 @@
   .frame:not(.m)[data-desk="14"] .d-search {
     top: 0; height: 1080px; padding-top: calc(var(--hdr-h) + 32px); box-shadow: none;
     opacity: 1; clip-path: inset(0 0 100% 0); visibility: hidden;
-    transition: clip-path .4s var(--ease-in), visibility 0s linear .4s, background-color .25s ease;
+    transition: clip-path .4s var(--ease-in), visibility 0s linear .4s, background-color .2s ease;
   }
-  .frame:not(.m)[data-desk="14"] .hdr.is-search .d-search { clip-path: inset(0); visibility: visible; transition: clip-path .8s var(--ease-in-out), visibility 0s, background-color .25s ease; }
+  .frame:not(.m)[data-desk="14"] .hdr.is-search .d-search { clip-path: inset(0); visibility: visible; transition: clip-path .8s var(--ease-in-out), visibility 0s, background-color .2s ease; }
   /* results fade in once something is typed (they hide again when it's cleared) */
   .frame:not(.m)[data-desk="14"] .d-search:not(.is-empty) .res { animation: s14-fade .3s var(--ease-out); }
   @keyframes s14-fade { from { opacity: 0; } }
   /* over the media the bar has no background of its own while the sheet is out: the sheet's reveal paints it,
      so the header and the menu (or search) come and go as one piece; its items turn dark just as the sheet reaches them */
-  .frame:not(.m)[data-desk="14"] .hdr.is-sheet .hdr-bar { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; transition: color .25s ease .1s; }
+  .frame:not(.m)[data-desk="14"] .hdr.is-sheet .hdr-bar { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; transition: color .2s ease .1s; }
   /* while search is open the menu takes no hover */
   .frame:not(.m)[data-desk="14"] .hdr.is-search :is(.d-mega, .d-mtxt) { pointer-events: none; }
   /* a preview state picked from the toolbar (or auto-shown while editing) lands without playing the motion */
@@ -3312,24 +3312,40 @@ function hlProbe(key) {
   state.colors[key] = orig;
   panes.forEach(p => p.render());
   frames.forEach(f => { getComputedStyle(f).color; f.classList.remove('is-probing'); });
-  // a box inside another highlighted box adds nothing
-  return targets.filter(t => !targets.some(o => o !== t && o.el !== t.frame && o.el.contains(t.el) && HL_OWN_HIT(o.el)));
+  // a box inside another highlighted box adds nothing — unless it reaches outside it on screen
+  // (Set 01 / 05 · 06's dropdown is in the bar's markup but hangs below it)
+  return targets.filter(t => !targets.some(o => o !== t && o.el !== t.frame && o.el.contains(t.el) && HL_OWN_HIT(o.el) && hlInside(t.el, o.el)));
 }
+const hlInside = (a, b) => {
+  const r = a.getBoundingClientRect(), q = b.getBoundingClientRect();
+  return r.left >= q.left - 1 && r.top >= q.top - 1 && r.right <= q.right + 1 && r.bottom <= q.bottom + 1;
+};
 // the outer box counts only when its own surface (not just inherited text) is the colour
 const HL_OWN_HIT = el => !(el instanceof SVGElement) && !hasOwnText(el);
 function hlDraw() {
   if (!hl) return;
-  const boxes = [];
+  const rects = [];
   for (const { el, frame } of hl.targets) {
     if (!el.isConnected || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
     const r = el.getBoundingClientRect(), f = frame.getBoundingClientRect();
     const x1 = Math.max(r.left, f.left), y1 = Math.max(r.top, f.top), x2 = Math.min(r.right, f.right), y2 = Math.min(r.bottom, f.bottom);
     if (x2 - x1 < 2 || y2 - y1 < 2) continue;
-    // 3px clear of the element, then the 2px line: the element's own edge (구분선, 테두리) stays visible
     // the search field gets 6px above and below
-    const o = 5, oy = el.closest('.sf') ? 8 : o;
-    boxes.push([x1 - o, y1 - oy, x2 - x1 + o * 2, y2 - y1 + oy * 2]);
+    rects.push({ frame, x1, y1, x2, y2, oy: el.closest('.sf') ? 8 : 5, surface: HL_OWN_HIT(el) });
   }
+  // surfaces (not text · icons) that touch or overlap — header bar + the menu / search panel under it — get one box
+  for (let merged = true; merged;) {
+    merged = false;
+    for (let i = 0; i < rects.length && !merged; i++) for (let j = i + 1; j < rects.length; j++) {
+      const a = rects[i], b = rects[j];
+      if (a.frame !== b.frame || !a.surface || !b.surface || a.x1 > b.x2 + 2 || b.x1 > a.x2 + 2 || a.y1 > b.y2 + 2 || b.y1 > a.y2 + 2) continue;
+      Object.assign(a, { x1: Math.min(a.x1, b.x1), y1: Math.min(a.y1, b.y1), x2: Math.max(a.x2, b.x2), y2: Math.max(a.y2, b.y2), oy: Math.max(a.oy, b.oy) });
+      rects.splice(j, 1); merged = true; break;
+    }
+  }
+  // 3px clear of the element, then the 2px line: the element's own edge (구분선, 테두리) stays visible
+  const o = 5;
+  const boxes = rects.map(r => [r.x1 - o, r.y1 - r.oy, r.x2 - r.x1 + o * 2, r.y2 - r.y1 + r.oy * 2]);
   while (hlLayer.children.length < boxes.length) hlLayer.appendChild(Object.assign(document.createElement('div'), { className: 'hl-box' }));
   while (hlLayer.children.length > boxes.length) hlLayer.lastChild.remove();
   boxes.forEach(([x, y, w, h], i) => Object.assign(hlLayer.children[i].style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }));
