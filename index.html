@@ -576,8 +576,8 @@
   .ptag-ov.is-on { opacity: 1; }
   /* only while the 색상 menu is open */
   body:not([data-depth="depthColor"]) :is(.ptag-row, .ptag-ov), body.no-ptags :is(.ptag-row, .ptag-ov) { display: none; }
-  /* B안: the 기본 ~ 스크롤 toggle already says which state is shown — no state tags above the frames */
-  body.plan-fixed .ptag-row { display: none; }
+  /* B안: the 기본 ~ 스크롤 toggle already says which state is shown — no state tags above the frames, no overlay tag */
+  body.plan-fixed :is(.ptag-row, .ptag-ov) { display: none; }
   @media (prefers-reduced-motion: reduce) { .ptag, .ptag-ov { transition: none; } .ptag.is-new { animation: none; } }
   .pane-label {
     display: flex; align-items: center; justify-content: flex-end; gap: 8px;
@@ -651,6 +651,8 @@
   body.has-ctabs .item-group.is-header { margin-top: 0; }
   /* B안: no tabs — the 기본 / 스크롤 toggle picks the header shown in the panel */
   body.plan-fixed #colorTabs { display: none !important; }
+  /* B안: the overlay only shows with the menu or search open — its group (and its top line) only in 메뉴 · 검색 */
+  body.plan-fixed[data-depth="depthColor"]:not([data-fixed-sv="menu"]):not([data-fixed-sv="search"]) .item-group.is-backdrop { display: none; }
   .item-group > p { margin: 3px 0 8px; font-size: 11.5px; color: var(--ui-sub); line-height: 1.5; }
   .item-group[hidden], .citem[hidden] { display: none; }
   .citem { display: flex; align-items: center; gap: 10px; min-height: 38px; }
@@ -2470,7 +2472,7 @@ const ROLES = [
     inc: { '*': '검색창 선', '03': '하단선', '07': '하단선, 검색창 선', '12': '메뉴 구분선, 검색창 선' } },
 
 
-  { group: '메뉴 펼쳤을 때 뒤 화면', desc: () => ['01', '03'].includes(state.desk) ? (state.desk === '03' ? '검색을 펼쳤을 때 뒤쪽 화면을 덮는 컬러예요.' : '메뉴를 펼쳤을 때 뒤쪽 화면을 덮는 컬러예요.') : '메뉴나 검색을 펼쳤을 때 뒤쪽 화면을 덮는 컬러예요.' },
+  { group: '메뉴 펼쳤을 때 뒤 화면', cls: 'is-backdrop', desc: () => ['01', '03'].includes(state.desk) ? (state.desk === '03' ? '검색을 펼쳤을 때 뒤쪽 화면을 덮는 컬러예요.' : '메뉴를 펼쳤을 때 뒤쪽 화면을 덮는 컬러예요.') : '메뉴나 검색을 펼쳤을 때 뒤쪽 화면을 덮는 컬러예요.' },
   { key: 'rBackdrop', token: 'header-backdrop/default', label: '오버레이', on: ON.backdrop, view: 'menu', viewBy: { '03': 'search' }, to: { '*': ['backdrop'] } },
 ];
 // 자동 계산: shown under the list, per desktop header (Figma row "auto · 역할에서 파생")
@@ -3117,9 +3119,12 @@ itemsEl.querySelector(`.item-group[data-group="${ROLES.findIndex(r => r.group ==
 function autoShow(key) {
   const r = ROLE[key], view = roleView(r), opts = roleOpts(r);
   // B안: the preview stays in its 기본 / 스크롤 state (the panel only lists that state's header)
-  if (colorPlan === 'fixed' && FIXED_SV.includes(view)) {
-    if (view === fixedSv && view !== 'default') return setView(view, opts); // same screen: keep the item's details (2depth, empty field …)
-    return setView(fixedSv, fixedSv === 'default' && opts.tone ? { tone: opts.tone } : {});
+  // B안: menu · search items force their screen and the toggle follows (setView → fixedSv);
+  // bar colours (기본 / 스크롤 items) show in the state picked before the picker opened
+  if (fixedOn() && FIXED_SV.includes(view)) {
+    if (view === 'menu' || view === 'search') return setView(view, opts);
+    const to = pickBase || fixedSv;
+    return setView(to, to === 'default' && opts.tone ? { tone: opts.tone } : {});
   }
   setView(view, opts);
 }
@@ -3233,7 +3238,8 @@ function cpCommit(skip) {
 }
 function openPicker(key, btn) {
   if (cp.key === key && !cp.el.hidden) return closePicker();
-  closePicker();
+  closePicker(true); // moving to another swatch: keep the state to go back to
+  if (fixedOn() && pickBase === null) pickBase = fixedSv;
   cp.key = key; cp.obj = state.colors;
   const rgba = hexToRgba(cp.obj[key]);
   Object.assign(cp, rgbToHsv(rgba), { a: rgba.a });
@@ -3247,12 +3253,16 @@ function openPicker(key, btn) {
   autoShow(key);
   hlShow(key);
 }
-function closePicker() {
+function closePicker(keepBase) {
   if (cp.el.hidden) return;
   cp.el.hidden = true;
   document.querySelectorAll('.swatch[aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded', 'false'));
   cp.key = null; cp.obj = null;
   hlHide();
+  if (keepBase) return;
+  // B안: back to the toggle state picked before the picker opened (preview and toggle together)
+  const base = pickBase; pickBase = null;
+  if (base && fixedOn() && state.view !== base) setView(base);
 }
 
 /* ── 편집 대상 표시: which preview elements a colour item paints ──
@@ -3603,6 +3613,8 @@ document.addEventListener('keydown', e => {
 var colorPlan = 'tabs', colorTab = 'normal', ctabCtx = ''; // var: setView reads colorPlan during start-up
 // B안: the preview's 기본 / 스크롤 state, and the header drawn in it (Set 04 · 10 keep 미디어 위 after scrolling)
 var fixedSv = 'default';
+// B안: the toggle state picked before a colour picker forced another screen; closing the picker goes back to it
+var pickBase = null;
 // B안's locked preview (toggle-driven, no scrolling / hover) is on only in the 색상 depth
 function fixedOn() { return colorPlan === 'fixed' && document.body.dataset.depth === 'depthColor'; }
 var FIXED_SV = ['default', 'menu', 'search', 'scroll']; // B안 toggle: 기본 · 메뉴 · 검색 · 스크롤
@@ -3636,8 +3648,8 @@ document.getElementById('planSwitch').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
   document.querySelectorAll('#planSwitch button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-  colorPlan = b.dataset.plan;
   closePicker();
+  colorPlan = b.dataset.plan;
   syncColorTabs(true);
   document.body.classList.toggle('plan-fixed', colorPlan === 'fixed');
   scrollSeg.hidden = colorPlan !== 'fixed';
@@ -3648,7 +3660,7 @@ const scrollSeg = document.getElementById('scrollSeg');
 scrollSeg.addEventListener('click', e => {
   const b = e.target.closest('button[data-sv]');
   if (!b) return;
-  closePicker();
+  pickBase = null; closePicker(); // the pressed state is the new base: no going back
   setView(b.dataset.sv);
 });
 function syncScrollSeg() {
