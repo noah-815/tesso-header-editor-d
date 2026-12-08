@@ -3427,12 +3427,14 @@ function hlProbe(key) {
   panes.forEach(p => p.render());
   const found = new Set(), targets = [];
   els.forEach(({ el, frame }, i) => {
-    let hit = hlSig(el, HL_OWN) !== base[i][0];
+    const own = hlSig(el, HL_OWN);
+    let hit = own !== base[i][0], edges = null;
+    if (hit) edges = hlEdges(base[i][0], own);
     if (!hit && hlSig(el, HL_INH) !== base[i][1]) {
       if (el instanceof SVGElement) el = el.ownerSVGElement || el; // the icon, not each path
       hit = el instanceof SVGElement || hasOwnText(el);
     }
-    if (hit && !found.has(el)) { found.add(el); targets.push({ el, frame }); }
+    if (hit && !found.has(el)) { found.add(el); targets.push(edges ? { el, frame, edges } : { el, frame }); }
   });
   state.colors[key] = orig;
   panes.forEach(p => p.render());
@@ -3440,6 +3442,44 @@ function hlProbe(key) {
   // a box inside another highlighted box adds nothing — unless it reaches outside it on screen
   // (Set 01 / 05 · 06's dropdown is in the bar's markup but hangs below it)
   return targets.filter(t => !targets.some(o => o !== t && o.el !== t.frame && o.el.contains(t.el) && HL_OWN_HIT(o.el) && hlInside(t.el, o.el)));
+}
+// only a line changed (border side, or a hard-edged box-shadow line), not the fill: the strips it draws, else null.
+// sig = HL_OWN values | 4 border sides · outline | pseudo-elements (hlSig)
+function hlEdges(before, after) {
+  const a = before.split('|'), b = after.split('|');
+  if (a[0] !== b[0] || a[1] !== b[1] || a[7] !== b[7] || a.slice(8).join('|') !== b.slice(8).join('|')) return null;
+  const out = [];
+  ['top', 'right', 'bottom', 'left'].forEach((side, k) => { if (a[3 + k] !== b[3 + k]) out.push({ side, w: 0, out: false, border: true }); });
+  if (a[2] !== b[2]) {
+    const split = v => v === 'none' ? [] : v.split(/,(?![^(]*\))/).map(x => x.trim());
+    const sa = split(a[2]), sb = split(b[2]);
+    for (let n = 0; n < Math.max(sa.length, sb.length); n++) {
+      if (sa[n] === sb[n]) continue;
+      const sh = sb[n] || sa[n], inset = /\binset\b/.test(sh);
+      const [x = 0, y = 0, blur = 0, spread = 0] = (sh.replace(/rgba?\([^)]*\)|#[0-9a-f]+|inset/gi, '').match(/-?[\d.]+px/g) || []).map(parseFloat);
+      if (blur || spread || (x && y) || (!x && !y)) return null; // a soft or all-round shadow: keep the whole box
+      // inset: drawn inside on the side the offset points away from; outset: outside on the side it points to
+      const side = y ? (y > 0) === inset ? 'top' : 'bottom' : (x > 0) === inset ? 'left' : 'right';
+      out.push({ side, w: Math.abs(x || y), out: !inset });
+    }
+  }
+  return out.length ? out : null;
+}
+// the strips of a line-only target, in viewport coordinates, clipped to the frame
+function hlEdgeBox(el, edges, frame) {
+  const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+  let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+  for (const e of edges) {
+    const w = e.border ? parseFloat(cs.getPropertyValue(`border-${e.side}-width`)) || 1 : e.w;
+    const s = e.side === 'top' ? [r.left, e.out ? r.top - w : r.top, r.right, e.out ? r.top : r.top + w]
+      : e.side === 'bottom' ? [r.left, e.out ? r.bottom : r.bottom - w, r.right, e.out ? r.bottom + w : r.bottom]
+      : e.side === 'left' ? [e.out ? r.left - w : r.left, r.top, e.out ? r.left : r.left + w, r.bottom]
+      : [e.out ? r.right : r.right - w, r.top, e.out ? r.right + w : r.right, r.bottom];
+    x1 = Math.min(x1, s[0]); y1 = Math.min(y1, s[1]); x2 = Math.max(x2, s[2]); y2 = Math.max(y2, s[3]);
+  }
+  const f = frame.getBoundingClientRect();
+  x1 = Math.max(x1, f.left); y1 = Math.max(y1, f.top); x2 = Math.min(x2, f.right); y2 = Math.min(y2, f.bottom);
+  return x2 - x1 < 1 || y2 - y1 < 1 ? null : [x1, y1, x2, y2];
 }
 const hlInside = (a, b) => {
   const r = a.getBoundingClientRect(), q = b.getBoundingClientRect();
@@ -3450,10 +3490,16 @@ const HL_OWN_HIT = el => !(el instanceof SVGElement) && !hasOwnText(el);
 function hlDraw() {
   if (!hl) return;
   const rects = [];
-  for (const { el, frame } of hl.targets) {
+  for (const { el, frame, edges } of hl.targets) {
     const d = hlDrawn(el, frame);
     if (!d) continue;
     let [x1, y1, x2, y2] = d;
+    if (edges) { // a line only (구분선): box the line, not the panel that carries it
+      const e = hlEdgeBox(el, edges, frame);
+      if (!e) continue;
+      rects.push({ el, frame, x1: e[0], y1: e[1], x2: e[2], y2: e[3], oy: 5, surface: false, line: true });
+      continue;
+    }
     const surface = HL_OWN_HIT(el);
     // a text element (a padded menu row) is boxed around its text, like a label span
     const t = surface || el.closest('.sf') ? null : hlTextBox(el, frame);
@@ -3513,7 +3559,7 @@ function hlTextBox(el, frame) {
 // two text / icon boxes on one row of an opened menu: outside the header bar, vertically centred together,
 // and the nearest element holding both is a single row (not a column list or the whole panel)
 function hlSameRow(a, b) {
-  if (a.frame !== b.frame || a.surface || b.surface || a.el.closest('.hdr-bar') || b.el.closest('.hdr-bar')) return false;
+  if (a.frame !== b.frame || a.surface || b.surface || a.line || b.line || a.el.closest('.hdr-bar') || b.el.closest('.hdr-bar')) return false;
   const ha = a.y2 - a.y1, hb = b.y2 - b.y1, h = Math.max(ha, hb);
   if (Math.abs((a.y1 + a.y2) / 2 - (b.y1 + b.y2) / 2) > h / 2) return false;
   let p = a.el.parentElement;
