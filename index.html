@@ -408,6 +408,7 @@
   .tool-btn { cursor: pointer; font: 400 14px/1.5 Pretendard, sans-serif; padding: 0 36px; text-align: left; }
   .tool-btn:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 1px; }
   .display-wrap { position: relative; }
+  body[data-depth="depthScroll"] #displayWrap { display: none !important; } /* 스크롤 화면: 헤더 표시 옵션은 빼둔다 */
   /* 헤더 겹치기 status on the 헤더 표시 button */
   .ov-badge {
     display: inline-flex; align-items: center; gap: 5px; margin-left: 8px; padding: 2px 8px 2px 7px; border-radius: 999px;
