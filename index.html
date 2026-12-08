@@ -26,7 +26,7 @@
     background: var(--ui-bg);
     color: var(--ui-text);
     display: grid;
-    grid-template-columns: 360px 1fr;
+    grid-template-columns: 320px 1fr;
     grid-template-rows: auto minmax(0, 1fr);
     overflow: hidden;
   }
@@ -354,7 +354,7 @@
 
 
   /* ── Stage ─────────────────────────────────────── */
-  .stage { position: relative; background: #eff1f4; padding: 32px; min-width: 0; min-height: 0; overflow: hidden; }
+  .stage { position: relative; background: #eff1f4; padding: 24px 20px; min-width: 0; min-height: 0; overflow: hidden; }
   .stage-inner { display: flex; flex-direction: column; gap: 28px; margin: 0 auto; }
   .stage-tools { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; }
   .stage-tools > .tools-left { justify-self: start; display: flex; align-items: center; gap: 16px; }
@@ -370,6 +370,17 @@
   .view-seg > button[aria-pressed="true"] { background: #fff; color: #000; box-shadow: 0 1px 1px rgba(65,78,97,.08), 0 2px 8px rgba(65,78,97,.16); }
   .view-seg > button:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 1px; }
   .view-seg svg { width: 20px; height: 20px; }
+  .view-seg.text-seg > button { width: auto; padding: 0 12px; white-space: nowrap; font: 500 13px/1 Pretendard, sans-serif; }
+  /* B안: no scrolling in the preview (the 기본 / 스크롤 toggle sets the position) */
+  /* B안 in 색상 only: other menus keep the usual preview (scroll, hover, clicks) */
+  body.plan-fixed[data-depth="depthColor"] .scroller { overflow: hidden; }
+  /* B안 메뉴 · 검색: the preview holds the toggle's open state — hover / clicks in it would close it.
+     기본 · 스크롤 stay interactive (hover Shop, open the search …) */
+  body.plan-fixed.fixed-open[data-depth="depthColor"] .frame { pointer-events: none; }
+  /* …except the search field in 검색: the keyword can be cleared and typed */
+  body.plan-fixed.fixed-open[data-fixed-sv="search"] .frame .sf { pointer-events: auto; }
+  /* B안: the 기본 ~ 스크롤 toggle only in the 색상 depth */
+  body:not([data-depth="depthColor"]) #scrollSeg { display: none; }
   .stage-tools > .display-wrap { justify-self: end; grid-column: 3; }
   .display-wrap[hidden] { display: none; }
   /* 화면별 보기: pick the screen, the panel lists only its colours */
@@ -540,7 +551,7 @@
   .cd-btn:hover { box-shadow: inset 0 0 0 999px rgba(24,29,37,.06); }
   .cd-btn:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
   .screen-seg { position: relative; }
-  .previews { display: flex; gap: 24px; align-items: flex-start; justify-content: center; }
+  .previews { display: flex; gap: 16px; align-items: flex-start; justify-content: center; }
   .pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
   .pane.desktop, .pane.mobile { flex: none; }
   .pane[hidden] { display: none; }
@@ -565,6 +576,8 @@
   .ptag-ov.is-on { opacity: 1; }
   /* only while the 색상 menu is open */
   body:not([data-depth="depthColor"]) :is(.ptag-row, .ptag-ov), body.no-ptags :is(.ptag-row, .ptag-ov) { display: none; }
+  /* B안: the 기본 ~ 스크롤 toggle already says which state is shown — no state tags above the frames */
+  body.plan-fixed .ptag-row { display: none; }
   @media (prefers-reduced-motion: reduce) { .ptag, .ptag-ov { transition: none; } .ptag.is-new { animation: none; } }
   .pane-label {
     display: flex; align-items: center; justify-content: flex-end; gap: 8px;
@@ -636,6 +649,8 @@
   body.has-ctabs[data-ctab="media"] #depthColor .group { padding-top: 16px; }
   body.has-ctabs .item-group.is-media .media-surface { margin-top: 0; }
   body.has-ctabs .item-group.is-header { margin-top: 0; }
+  /* B안: no tabs — the 기본 / 스크롤 toggle picks the header shown in the panel */
+  body.plan-fixed #colorTabs { display: none !important; }
   .item-group > p { margin: 3px 0 8px; font-size: 11.5px; color: var(--ui-sub); line-height: 1.5; }
   .item-group[hidden], .citem[hidden] { display: none; }
   .citem { display: flex; align-items: center; gap: 10px; min-height: 38px; }
@@ -1763,7 +1778,8 @@
   <button type="button" class="text-btn" id="openDesigns" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M13.0563 13.5394C12.9787 13.2496 13.2936 12.9934 13.5828 13.1113L18.2476 15.0164C18.5288 15.1312 18.4904 15.5216 18.1898 15.6024L16.0365 16.1794C15.9595 16.2 15.8876 16.2363 15.8265 16.286C15.7653 16.3357 15.7158 16.3975 15.6825 16.4666L14.8971 18.0926C14.7639 18.3686 14.3438 18.3442 14.2664 18.056L13.0563 13.5394ZM17.5868 3.34001C18.0069 3.38278 18.3346 3.73787 18.3346 4.16927V14.2547L17.0016 13.7111V11.4748H3.00098V15.3363H12.7406L13.0978 16.6693H2.5013C2.04107 16.6693 1.66797 16.2962 1.66797 15.8359V4.16927C1.66797 3.70903 2.04106 3.33594 2.5013 3.33594H17.5013L17.5868 3.34001ZM3.00098 10.1418H17.0016V4.66895H3.00098V10.1418ZM6.37744 5.54867C6.74563 5.54867 7.04395 5.84698 7.04395 6.21517C7.04373 6.58317 6.7455 6.88167 6.37744 6.88167H4.52848C4.16043 6.88167 3.8622 6.58317 3.86198 6.21517C3.86198 5.84698 4.16029 5.54867 4.52848 5.54867H6.37744Z"/></svg>다른 헤더 디자인 보기</button>
   <div class="version-switch" id="planSwitch" role="group" aria-label="프로토타입: 컬러 화면 안">
     <button type="button" data-plan="tabs" aria-pressed="true" title="일반 헤더 · 미디어 위 헤더를 탭으로 나눠요">A안 · 탭</button>
-    <button type="button" data-plan="list" aria-pressed="false" title="한 목록에 헤더 겹침 · 헤더 컬러를 함께 보여줘요">B안 · 목록</button>
+    <button type="button" data-plan="fixed" aria-pressed="false" title="A안 + 프리뷰 스크롤 없이 기본 · 스크롤 상태를 토글로 봐요">B안 · 기본/스크롤</button>
+    <button type="button" data-plan="list" aria-pressed="false" title="한 목록에 헤더 겹침 · 헤더 컬러를 함께 보여줘요">C안 · 목록</button>
   </div>
   <div class="actions">
     <div class="history" role="group" aria-label="실행 기록">
@@ -1912,6 +1928,13 @@
         <button type="button" data-vm="both" aria-pressed="true" aria-label="데스크탑과 모바일 함께 보기" title="함께 보기"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M1.875 4.16667C1.875 2.90101 2.90101 1.875 4.16667 1.875H5.83333C6.17851 1.875 6.45833 2.15482 6.45833 2.5C6.45833 2.84518 6.17851 3.125 5.83333 3.125H4.16667C3.59137 3.125 3.125 3.59137 3.125 4.16667V5.83333C3.125 6.17851 2.84518 6.45833 2.5 6.45833C2.15482 6.45833 1.875 6.17851 1.875 5.83333V4.16667ZM7.70833 2.5C7.70833 2.15482 7.98816 1.875 8.33333 1.875H11.6667C12.0118 1.875 12.2917 2.15482 12.2917 2.5C12.2917 2.84518 12.0118 3.125 11.6667 3.125H8.33333C7.98816 3.125 7.70833 2.84518 7.70833 2.5ZM13.5417 2.5C13.5417 2.15482 13.8215 1.875 14.1667 1.875H15.8333C17.099 1.875 18.125 2.90101 18.125 4.16667V5.83333C18.125 6.17851 17.8452 6.45833 17.5 6.45833C17.1548 6.45833 16.875 6.17851 16.875 5.83333V4.16667C16.875 3.59137 16.4086 3.125 15.8333 3.125H14.1667C13.8215 3.125 13.5417 2.84518 13.5417 2.5ZM2.5 7.70833C2.84518 7.70833 3.125 7.98816 3.125 8.33333V11.6667C3.125 12.0118 2.84518 12.2917 2.5 12.2917C2.15482 12.2917 1.875 12.0118 1.875 11.6667V8.33333C1.875 7.98816 2.15482 7.70833 2.5 7.70833ZM17.5 7.70833C17.8452 7.70833 18.125 7.98816 18.125 8.33333V11.6667C18.125 12.0118 17.8452 12.2917 17.5 12.2917C17.1548 12.2917 16.875 12.0118 16.875 11.6667V8.33333C16.875 7.98816 17.1548 7.70833 17.5 7.70833ZM2.5 14.375C2.84518 14.375 3.125 14.6548 3.125 15V15.8333C3.125 16.4086 3.59137 16.875 4.16667 16.875H5.83333C6.17851 16.875 6.45833 17.1548 6.45833 17.5C6.45833 17.8452 6.17851 18.125 5.83333 18.125H4.16667C2.90101 18.125 1.875 17.099 1.875 15.8333V15C1.875 14.6548 2.15482 14.375 2.5 14.375ZM17.5 14.375C17.8452 14.375 18.125 14.6548 18.125 15V15.8333C18.125 17.099 17.099 18.125 15.8333 18.125H14.1667C13.8215 18.125 13.5417 17.8452 13.5417 17.5C13.5417 17.1548 13.8215 16.875 14.1667 16.875H15.8333C16.4086 16.875 16.875 16.4086 16.875 15.8333V15C16.875 14.6548 17.1548 14.375 17.5 14.375ZM7.70833 17.5C7.70833 17.1548 7.98816 16.875 8.33333 16.875H11.6667C12.0118 16.875 12.2917 17.1548 12.2917 17.5C12.2917 17.8452 12.0118 18.125 11.6667 18.125H8.33333C7.98816 18.125 7.70833 17.8452 7.70833 17.5Z"/></svg></button>
         <button type="button" data-vm="desktop" aria-pressed="false" aria-label="데스크탑만 보기" title="데스크탑"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M2.50001 2.49992C2.03977 2.49992 1.66667 2.87301 1.66667 3.33326V13.1667C1.66667 13.6269 2.03976 14 2.5 14H9.33333V16.1666H6.66663C6.29844 16.1666 5.99996 16.4651 5.99996 16.8333C5.99996 17.2014 6.29844 17.4999 6.66663 17.4999H13.3333C13.7015 17.4999 14 17.2014 14 16.8333C14 16.4651 13.7015 16.1666 13.3333 16.1666H10.6667V14H17.5C17.9602 14 18.3333 13.6269 18.3333 13.1667V3.33351C18.3333 2.87328 17.9602 2.50018 17.5 2.50018L2.50001 2.49992ZM3 3.83333H17V12.6667H3V3.83333Z"/></svg></button>
         <button type="button" data-vm="mobile" aria-pressed="false" aria-label="모바일만 보기" title="모바일"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M8.74996 13.5C8.38177 13.5 8.08329 13.7984 8.08329 14.1666C8.08329 14.5348 8.38177 14.8333 8.74996 14.8333H11.25C11.6181 14.8333 11.9166 14.5348 11.9166 14.1666C11.9166 13.7984 11.6181 13.5 11.25 13.5H8.74996Z"/><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M4.99999 1.66672C4.53976 1.66673 4.16667 2.03982 4.16667 2.50006V17.5C4.16667 17.9602 4.53976 18.3333 5 18.3333H15C15.4602 18.3333 15.8333 17.9602 15.8333 17.5V2.5C15.8333 2.03976 15.4602 1.66666 15 1.66666L4.99999 1.66672ZM5.5 3H14.5V17H5.5V3Z"/></svg></button>
+      </div>
+      <!-- B안: the preview doesn't scroll; 기본 / 스크롤 shows the top or the scrolled screen -->
+      <div class="view-seg text-seg" id="scrollSeg" role="group" aria-label="미리보기 스크롤 상태" hidden>
+        <button type="button" data-sv="default" aria-pressed="true">기본</button>
+    <button type="button" data-sv="menu" aria-pressed="false">메뉴</button>
+    <button type="button" data-sv="search" aria-pressed="false">검색</button>
+        <button type="button" data-sv="scroll" aria-pressed="false">스크롤</button>
       </div>
       </div>
       <!-- 헤더 표시: only for headers that can sit over the hero -->
@@ -2598,7 +2621,6 @@ const FLOAT_MEDIA = {
   mediaLightBackground: '#ffffff', mediaLightNav: '#1a1a1a', mediaLightBadgeBackground: '#1a1a1a', mediaLightBadgeLabel: '#ffffff',
 };
 const mediaDefaults = d => d === '08' || d === '09' ? FLOAT_MEDIA : DEFAULT_COLORS;
-// switching header design: a 미디어 위 colour still at the old design's starting value moves to the new one's
 // Set 04: the page behind its menu and search is lightly dimmed and blurred
 // Set 04 · 10: the chips start blurred 20px (Figma), over the media and off it
 const CHIP_BLUR = { blurOn: true, blur: 20, mediaDarkBlurOn: true, mediaDarkBlur: 20, mediaLightBlurOn: true, mediaLightBlur: 20 };
@@ -2606,19 +2628,11 @@ const DESK_DEFAULTS = { '04': { backdrop: '#11111133', backdropBlurOn: true, bac
 const deskDefault = (d, k) => k in (DESK_DEFAULTS[d] || {}) ? DESK_DEFAULTS[d][k]
   : k in mediaDefaults(d) ? mediaDefaults(d)[k] : DEFAULT_COLORS[k]; // FLOAT_MEDIA only holds the 헤더 겹침 colours
 const roleDefault = (r, d) => { const t = roleTargets(r, d)[0] || roleTargets(r, '04')[0] || roleTargets(r, '10')[0]; return deskDefault(d, t); };
-function swapRoleDefaults(from, to) {
-  for (const r of ROLES) if (r.key && state.colors[r.key] === roleDefault(r, from)) state.colors[r.key] = roleDefault(r, to);
-}
 // the colours the preview paints: each role shown for the pairing writes the tokens it covers
 function effColors() {
   const c = { ...state.colors }, pk = pairKey();
   for (const r of ROLES) if (r.key && r.on[pk]) for (const t of roleTargets(r, state.desk)) c[t] = state.colors[r.key];
   return c;
-}
-function swapMediaDefaults(from, to) {
-  const keys = new Set([...Object.keys(FLOAT_MEDIA), ...Object.values(DESK_DEFAULTS).flatMap(Object.keys)]);
-  for (const k of keys)
-    if (state.colors[k] === deskDefault(from, k)) state.colors[k] = deskDefault(to, k);
 }
 
 const state = {
@@ -2707,9 +2721,11 @@ function tokenVars() {
 
 const PAGES = {
   // sample screens (Figma 4347:223248): Main (dark hero) · Shop (light hero) · 상품 상세 (no hero), one image per device
-  'home-dark':  { fullBleed: true,  hero: { tone: 'dark' },  shot: 'main' },
-  'home-light': { fullBleed: true,  hero: { tone: 'light' }, shot: 'shop' },
-  'sub':        { fullBleed: false, shot: 'pdp' },
+  // scrollAt: 스크롤 view position in each screenshot, as [image width, y] — past the intro section,
+  // with the header cutting across a product image / card so it reads as mid-scroll
+  'home-dark':  { fullBleed: true,  hero: { tone: 'dark' },  shot: 'main', scrollAt: { d: [1920, 1500], m: [393, 1150] } },
+  'home-light': { fullBleed: true,  hero: { tone: 'light' }, shot: 'shop', scrollAt: { d: [1920, 1400], m: [390, 700] } },
+  'sub':        { fullBleed: false, shot: 'pdp',                         scrollAt: { d: [1920, 400],  m: [390, 200] } },
 };
 
 function cards(n) {
@@ -2850,7 +2866,7 @@ function createDesktop() {
   }
   // any real interaction ends an auto-shown state; hovering doesn't while the colour picker is open
   function clearForced() {
-    if (!local.forced) return;
+    if (!local.forced || fixedOn()) return; // B안: only the toggle changes the state
     local.forced = false; local.caret = false;
     viewReleased();
   }
@@ -2888,7 +2904,7 @@ function createDesktop() {
   hdr.querySelectorAll('[data-search]').forEach(b => b.addEventListener('click', () => setSearch(state.desk !== '01' ? !local.search : true)));
   hdr.querySelector('[data-close]').addEventListener('click', () => setSearch(false));
   input.addEventListener('input', render);
-  input.addEventListener('focus', render);
+  input.addEventListener('focus', () => { local.caret = false; render(); });
   input.addEventListener('blur', render);
   input.addEventListener('keydown', e => { if (e.key === 'Escape') setSearch(false); });
   scroller.addEventListener('scroll', () => {
@@ -2907,7 +2923,7 @@ function createDesktop() {
     setView(view, opts = {}) {
       clearTimeout(leaveTimer); Object.assign(local, { open: false, search: false, leaving: false, forced: view === 'menu' || view === 'search', caret: false, solid: !!opts.solid,
         dwDepth: view === 'menu' && opts.depth2 ? 2 : 1, sub: false });
-      scroller.scrollTop = view === 'scroll' ? SCROLL_Y : peekY(view, opts);
+      scroller.scrollTop = view === 'scroll' ? scrollY(scroller, 'd') : peekY(view, opts);
       local.scrolled = scroller.scrollTop > 0;
       if (view === 'menu') local.open = true;
       shop.querySelector('.dd').classList.toggle('show-hover', view === 'menu' && !!opts.hover);
@@ -2957,7 +2973,7 @@ function createMobile() {
     local.expand = local.expand === k ? null : k; render();
   }));
   input.addEventListener('input', () => { local.caret = false; render(); });
-  input.addEventListener('focus', render);
+  input.addEventListener('focus', () => { local.caret = false; render(); });
   input.addEventListener('blur', render);
   scroller.addEventListener('scroll', () => {
     const scrolled = scroller.scrollTop > 0;
@@ -2973,7 +2989,7 @@ function createMobile() {
     node, render,
     setPage() { page.innerHTML = pageHTML(state.page); scroller.scrollTop = 0; setMenu(false); },
     setView(view, opts = {}) {
-      scroller.scrollTop = view === 'scroll' ? SCROLL_Y : peekY(view, opts);
+      scroller.scrollTop = view === 'scroll' ? scrollY(scroller, 'm') : peekY(view, opts);
       local.scrolled = scroller.scrollTop > 0;
       local.solid = !!opts.solid;
       // A has no separate search screen: its search field sits at the top of the menu panel
@@ -2987,6 +3003,13 @@ function createMobile() {
 
 /* ── Stage: desktop 1920 × 1080 and mobile 390 × 844, scaled to one shared height that fits ── */
 const SCROLL_Y = 400;
+// 스크롤 view: PAGES[page].scrollAt (mid-content, past the intro section), scaled to the shown screenshot; else SCROLL_Y
+function scrollY(scroller, dev) {
+  const at = (PAGES[state.page].scrollAt || {})[dev];
+  if (!at) return SCROLL_Y;
+  const w = scroller.querySelector('.page-shot.shot-' + dev)?.clientWidth || scroller.clientWidth;
+  return Math.round(at[1] * w / at[0]);
+}
 // Set 08 · 09 float the same card over the hero and after scrolling, so a 헤더 colour is edited a little scrolled:
 // otherwise it would look like the 미디어 위 header changing
 const PEEK_Y = 120;
@@ -3056,11 +3079,14 @@ function setView(view, opts) {
   }
   state.view = view;
   panes.forEach(p => p.setView(view, opts));
+  if (colorPlan === 'fixed' && FIXED_SV.includes(view)) fixedSv = view;
+  syncScrollSeg();
   syncEditor(); // 미디어 위 checks follow the page shown
+  if (colorPlan === 'fixed') syncColorTabs();
 }
 // user interaction inside a preview ends a forced state
 function viewReleased() {
-  if (state.view === 'default' || state.view === 'scroll') return;
+  if (state.view === 'default' || state.view === 'scroll' || fixedOn()) return;
   state.view = 'default';
 }
 
@@ -3089,8 +3115,13 @@ itemsEl.querySelector(`.item-group[data-group="${ROLES.findIndex(r => r.group ==
 
 // show the screen where the item's colour is used
 function autoShow(key) {
-  const r = ROLE[key];
-  setView(roleView(r), roleOpts(r));
+  const r = ROLE[key], view = roleView(r), opts = roleOpts(r);
+  // B안: the preview stays in its 기본 / 스크롤 state (the panel only lists that state's header)
+  if (colorPlan === 'fixed' && FIXED_SV.includes(view)) {
+    if (view === fixedSv && view !== 'default') return setView(view, opts); // same screen: keep the item's details (2depth, empty field …)
+    return setView(fixedSv, fixedSv === 'default' && opts.tone ? { tone: opts.tone } : {});
+  }
+  setView(view, opts);
 }
 
 /* ── colour picker (HSV + alpha), opened from a swatch ── */
@@ -3461,27 +3492,31 @@ document.getElementById('openDesigns').addEventListener('click', () => {
 });
 dialog.addEventListener('close', () => {
   if (dialog.returnValue !== 'apply' || pendingSet === pairKey()) return;
-  const from = state.desk;
   state.desk = pendingSet.slice(0, 2); state.set = pendingSet.slice(2);
-  swapMediaDefaults(from, state.desk); swapRoleDefaults(from, state.desk);
+  // another design starts from its own default colours: edits made on the previous one don't carry over
+  resetColors();
   closePicker(); syncEditor(); syncDisplay(); renderAll();
   setView('default');
 });
 // backdrop click closes without applying
 dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close('cancel'); });
 
-/* ── 설정 초기화: every colour (and blur, logo) back to the current header design's starting values ── */
-const resetDialog = document.getElementById('resetDialog');
-document.getElementById('resetBtn').addEventListener('click', () => { closePicker(); resetDialog.returnValue = ''; resetDialog.showModal(); });
-resetDialog.addEventListener('click', e => { if (e.target === resetDialog) resetDialog.close('cancel'); });
-resetDialog.addEventListener('close', () => {
-  if (resetDialog.returnValue !== 'reset') return;
+// every colour (and blur, logo colour) to the current header design's starting values: 설정 초기화 and switching design
+function resetColors() {
   const c = {};
   for (const k of Object.keys(DEFAULT_COLORS)) c[k] = deskDefault(state.desk, k);
   state.colors = c;
   for (const r of ROLES) if (r.key) state.colors[r.key] = roleDefault(r, state.desk);
   state.logo = 'dark';
   state.mediaSide = 'dark';
+}
+/* ── 설정 초기화: every colour (and blur, logo) back to the current header design's starting values ── */
+const resetDialog = document.getElementById('resetDialog');
+document.getElementById('resetBtn').addEventListener('click', () => { closePicker(); resetDialog.returnValue = ''; resetDialog.showModal(); });
+resetDialog.addEventListener('click', e => { if (e.target === resetDialog) resetDialog.close('cancel'); });
+resetDialog.addEventListener('close', () => {
+  if (resetDialog.returnValue !== 'reset') return;
+  resetColors();
   syncEditor(); syncDisplay(); renderAll();
 });
 
@@ -3565,15 +3600,22 @@ document.addEventListener('keydown', e => {
 /* ── A안 (default): 일반 헤더 / 미디어 위 헤더 tabs ──
    only for a header that can overlap; a page shown with the header overlapped opens on 미디어 위 헤더.
    The tab follows the page / overlap / design; picking one by hand holds until those change. */
-let colorPlan = 'tabs', colorTab = 'normal', ctabCtx = '';
+var colorPlan = 'tabs', colorTab = 'normal', ctabCtx = ''; // var: setView reads colorPlan during start-up
+// B안: the preview's 기본 / 스크롤 state, and the header drawn in it (Set 04 · 10 keep 미디어 위 after scrolling)
+var fixedSv = 'default';
+// B안's locked preview (toggle-driven, no scrolling / hover) is on only in the 색상 depth
+function fixedOn() { return colorPlan === 'fixed' && document.body.dataset.depth === 'depthColor'; }
+var FIXED_SV = ['default', 'menu', 'search', 'scroll']; // B안 toggle: 기본 · 메뉴 · 검색 · 스크롤
+const fixedTab = () => overlaps() && (fixedSv === 'default' || KEEP_SCROLLED.includes(state.desk)) ? 'media' : 'normal';
 const CTAB_DESC = {
   normal: '', // no description on 일반 헤더
-  media: '<b>페이지 맨 위 이미지·영상 위에 헤더가 겹쳐 있을 때 쓰는 컬러</b>예요.\n미디어 밝기에 따라 어두운 · 밝은 컬러 중 하나가 적용돼요.',
+  media: '<b>페이지 최상단 이미지·영상 위에 헤더가 겹쳐 있을 때 쓰는 컬러</b>예요. 미디어 밝기에 따라 어두운 · 밝은 컬러 중 하나가 적용돼요.',
 };
 function syncColorTabs(force) {
-  const on = colorPlan === 'tabs' && DESKS[state.desk].overlap;
+  const on = colorPlan !== 'list' && DESKS[state.desk].overlap; // A안 · B안 use the tabs
   const ctx = [state.desk, state.page, overlaps()].join('|');
-  if (force || ctx !== ctabCtx) colorTab = overlaps() ? 'media' : 'normal';
+  if (colorPlan === 'fixed') colorTab = fixedTab();
+  else if (force || ctx !== ctabCtx) colorTab = overlaps() ? 'media' : 'normal';
   ctabCtx = ctx;
   document.body.classList.toggle('has-ctabs', on);
   document.body.dataset.ctab = colorTab;
@@ -3597,7 +3639,23 @@ document.getElementById('planSwitch').addEventListener('click', e => {
   colorPlan = b.dataset.plan;
   closePicker();
   syncColorTabs(true);
+  document.body.classList.toggle('plan-fixed', colorPlan === 'fixed');
+  scrollSeg.hidden = colorPlan !== 'fixed';
+  syncScrollSeg();
+  if (colorPlan === 'fixed') fixedSv = 'default', setView('default'); // start from the top: the preview can't be scrolled by hand
 });
+const scrollSeg = document.getElementById('scrollSeg');
+scrollSeg.addEventListener('click', e => {
+  const b = e.target.closest('button[data-sv]');
+  if (!b) return;
+  closePicker();
+  setView(b.dataset.sv);
+});
+function syncScrollSeg() {
+  document.body.classList.toggle('fixed-open', fixedOn() && (state.view === 'menu' || state.view === 'search'));
+  document.body.dataset.fixedSv = state.view;
+  document.querySelectorAll('#scrollSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sv === ((FIXED_SV || []).includes(state.view) ? state.view : 'default'))));
+}
 document.getElementById('toLogoMenu').addEventListener('click', e => {
   e.preventDefault();
   closePicker();
@@ -3607,6 +3665,8 @@ function openDepth(id, title) {
   if (id === 'depthColor') syncColorTabs(true);
   document.querySelectorAll('.editor .depth').forEach(d => d.classList.toggle('is-hidden', d.id !== id));
   document.body.dataset.depth = id;
+  // B안: the toggle and the locked preview are 색상 only — entering or leaving it starts from 기본 at the top
+  if (colorPlan === 'fixed') { fixedSv = 'default'; setView('default'); }
   scheduleTags();
   if (title) document.getElementById('otherTitle').textContent = title;
   document.querySelector('.editor').scrollTop = 0;
@@ -3694,6 +3754,10 @@ function goToTagState(s) {
   closePicker();
   if (document.body.dataset.depth !== 'depthColor') openDepth('depthColor');
   if (s !== 'normal') state.mediaSide = s;
+  if (colorPlan === 'fixed') { // B안: a tag only shows the current state; just match the tone
+    syncEditor(); if (s !== 'normal' && fixedSv === 'default') setView('default', { tone: s });
+    return scheduleTags();
+  }
   colorTab = s === 'normal' ? 'normal' : 'media';
   syncColorTabs(); syncEditor();
   // B안 (list) has no tabs: bring the group into view
