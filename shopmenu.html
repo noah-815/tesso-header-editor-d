@@ -64,6 +64,9 @@
     font: 500 12.5px/1 Pretendard, sans-serif; color: var(--ui-sub); white-space: nowrap;
   }
   .version-switch button[aria-pressed="true"] { background: #1b4efe; color: #fff; }
+  .case-switch { margin-left: 8px; }
+  .case-switch[hidden] { display: none; }
+  .case-switch button[aria-pressed="true"] { background: #fff; color: #000; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
   .version-switch button:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 1px; }
   .topbar .actions { margin-left: auto; display: flex; gap: 12px; padding-right: 2px; }
   .btn {
@@ -1845,6 +1848,11 @@
     <button type="button" data-plan="tabs" aria-pressed="false" title="일반 헤더 · 미디어 위 헤더를 탭으로 나눠요">B안 · 탭</button>
     <button type="button" data-plan="list" aria-pressed="false" title="한 목록에 헤더 겹침 · 헤더 컬러를 함께 보여줘요">C안 · 목록</button>
   </div>
+  <!-- prototype case: whether a page shows the header over light media (Shop's 헤더 표시 · 겹침) -->
+  <div class="version-switch case-switch" id="mediaCase" role="group" aria-label="프로토타입: 미디어 케이스">
+    <button type="button" data-case="both" aria-pressed="true" title="Main(어두운 미디어) · Shop(밝은 미디어) 모두 헤더가 겹쳐요">어두운 + 밝은 미디어</button>
+    <button type="button" data-case="dark" aria-pressed="false" title="Shop은 헤더를 겹치지 않아 밝은 미디어 위 컬러를 쓰지 않아요">어두운 미디어만</button>
+  </div>
   <div class="actions">
     <div class="history" role="group" aria-label="실행 기록">
       <button type="button" class="icon-btn" id="undoBtn" aria-label="실행 취소" title="실행 취소 (⌘Z)" disabled><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4.5 4 8l3.5 3.5"/><path d="M4 8h7.5a4.5 4.5 0 0 1 0 9H9"/></svg></button>
@@ -2769,11 +2777,29 @@ function mediaUse() {
   }
   return use;
 }
+// top-bar case switch: Shop (light media) with or without the header over it; follows 헤더 표시 too
+function syncMediaCase(use = mediaUse()) {
+  const sw = document.getElementById('mediaCase');
+  sw.hidden = !DESKS[state.desk].overlap;
+  const cur = use.light.length ? 'both' : 'dark';
+  sw.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.case === cur)));
+}
+document.getElementById('mediaCase').addEventListener('click', e => {
+  const b = e.target.closest('button[data-case]');
+  if (!b) return;
+  closePicker();
+  state.overlap['home-light'] = b.dataset.case === 'both';
+  if (b.dataset.case === 'dark') state.overlap['home-dark'] = true; // 어두운만: Main keeps its overlap
+  syncDisplay(); syncEditor(); renderAll();
+  syncMediaCase();
+});
 // A안: a line under the picked tone's colours when no page uses it
 function syncMediaUse() {
   const seg = document.getElementById('mediaSeg'), note = document.getElementById('mediaUse');
+  const use = mediaUse();
+  syncMediaCase(use);
   if (!seg || !note) return;
-  const use = mediaUse(), none = !use.dark.length && !use.light.length;
+  const none = !use.dark.length && !use.light.length;
   const pages = use[state.mediaSide], toneName = state.mediaSide === 'dark' ? '어두운' : '밝은';
   note.textContent = none ? '지금은 헤더를 미디어 위에 겹쳐 쓰는 페이지가 없어요. 헤더 표시에서 겹침을 켜면 적용돼요.'
     : pages.length ? ''
