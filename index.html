@@ -528,6 +528,9 @@
   .um-dd:hover { background: #fafbfc; }
   .um-dd:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 1px; }
   .um-dd span { flex: 1; min-width: 0; }
+  .um-note { margin-top: -12px; } /* one line right under the dropdown (8px) */
+  .um-note[hidden] { display: none; }
+  .hl-layer.is-fading { opacity: 0; transition: opacity .3s ease; }
   .um-dd.no-vis { padding-left: 13px; } /* 스크롤 dropdown: no leading icon */
   .um-dd img, .um-menu img.vis { width: 18px; height: 18px; flex: none; display: block; }
   .um-dd img.chev { width: 16px; height: 16px; }
@@ -1874,6 +1877,7 @@
         <button type="button" class="um-dd" id="umDd" aria-haspopup="listbox" aria-expanded="false"><img class="vis" alt=""><span></span><img class="chev" src="assets/umenu/chevron-down.svg" alt=""></button>
         <ul class="um-menu" id="umMenu" role="listbox" aria-label="상점 메뉴 표기" hidden></ul>
       </div>
+      <p class="um-desc um-note" id="umNote" hidden></p>
     </div>
   </div>
 
@@ -2836,7 +2840,7 @@ function basePane(node, width, height) {
   ['wheel', 'touchmove', 'keydown'].forEach(t => (t === 'keydown' ? frame : scroller).addEventListener(t, () => { userAt = performance.now(); }, { passive: true }));
   scroller.addEventListener('scroll', () => {
     const top = scroller.scrollTop, dy = top - lastTop; lastTop = top;
-    const byUser = performance.now() - userAt < 400;
+    const byUser = scrollDemoOn || performance.now() - userAt < 400;
     const away = scrollMode === 'reveal' && byUser && !hdr.matches('.is-open, .is-search, .is-menu')
       ? (dy > 0 && top > hdr.offsetHeight ? true : dy < 0 ? false : frame.classList.contains('is-hdr-away'))
       : false;
@@ -3663,6 +3667,7 @@ dialog.addEventListener('close', () => {
   resetColors();
   closePicker(); syncEditor(); syncDisplay(); renderAll();
   setView('default');
+  syncUmNote();
 });
 // backdrop click closes without applying
 dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close('cancel'); });
@@ -3843,7 +3848,7 @@ function openDepth(id, title) {
 document.querySelectorAll('.menu-item').forEach(b => b.addEventListener('click', () => {
   if (b.dataset.depth === 'color') openDepth('depthColor');
   else if (b.dataset.depth === 'logo') openDepth('depthLogo');
-  else if (b.dataset.depth === 'shopmenu') openDepth('depthUmenu');
+  else if (b.dataset.depth === 'shopmenu') { openDepth('depthUmenu'); syncUmNote(); }
   else if (b.dataset.depth === 'scroll') openDepth('depthScroll');
   else openDepth('depthOther', b.querySelector('span').textContent);
 }));
@@ -3875,6 +3880,66 @@ utNodes.forEach(t => {
   el.dataset.utEn = t.nodeValue.trim();
 });
 const umDd = document.getElementById('umDd'), umMenu = document.getElementById('umMenu');
+// a label the preview really shows: visible, inside its frame, and not covered (a closed drawer sits outside the frame)
+function utOnScreen(el) {
+  const frame = el.closest('.frame');
+  if (!frame || frame.closest('[hidden]') || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
+  const r = el.getBoundingClientRect(), f = frame.getBoundingClientRect();
+  const x1 = Math.max(r.left, f.left), y1 = Math.max(r.top, f.top), x2 = Math.min(r.right, f.right), y2 = Math.min(r.bottom, f.bottom);
+  if (x2 - x1 < 2 || y2 - y1 < 2) return false;
+  const hit = document.elementFromPoint((x1 + x2) / 2, (y1 + y2) / 2);
+  return !!hit && (el.contains(hit) || hit.contains(el));
+}
+// the swatch highlight boxes (hlDraw) for ~1.2s, then fade out
+let utFlashTimer = 0;
+function utFlash(targets) {
+  closePicker(); hlHide(); clearTimeout(utFlashTimer);
+  hlLayer.classList.remove('is-fading');
+  hl = { key: 'umenu', targets };
+  hlDraw();
+  utFlashTimer = setTimeout(() => {
+    if (!hl || hl.key !== 'umenu') return;
+    hlLayer.classList.add('is-fading');
+    utFlashTimer = setTimeout(() => { if (hl && hl.key === 'umenu') hlHide(); hlLayer.classList.remove('is-fading'); }, 300);
+  }, 1200);
+}
+/* which screens show the shop menu as text: every pane is switched through 기본 · 메뉴 · 검색 for one moment (like the
+   B안 probe) and the labels it draws are collected. Cached per design; the note under the dropdown says where it applies. */
+let utCache = null; // { pk, d: [ut, …], m: [ut, …] }
+function utProbe() {
+  const pk = pairKey();
+  if (utCache && utCache.pk === pk) return utCache;
+  const q = (p, sel) => p.node.querySelector(sel);
+  const hiddenWas = panes.map(p => p.node.hidden), inputs = panes.map(p => q(p, '.sf input')?.value), tops = panes.map(p => q(p, '.scroller').scrollTop);
+  const frames = panes.map(p => q(p, '.frame'));
+  panes.forEach(p => { p.node.hidden = false; });
+  frames.forEach(f => f.classList.add('is-probing'));
+  const found = panes.map(() => new Set());
+  for (const view of ['default', 'menu', 'search']) {
+    panes.forEach(p => p.setView(view));
+    frames.forEach((f, i) => f.querySelectorAll('[data-ut]').forEach(el => { if (utOnScreen(el)) found[i].add(el.dataset.ut); }));
+  }
+  panes.forEach((p, i) => {
+    p.setView(state.view, lastViewOpts);
+    if (q(p, '.sf input')) q(p, '.sf input').value = inputs[i];
+    q(p, '.scroller').scrollTop = tops[i];
+    p.node.hidden = hiddenWas[i];
+  });
+  panes.forEach(p => p.render());
+  frames.forEach(f => { getComputedStyle(f).color; f.classList.remove('is-probing'); });
+  return utCache = { pk, d: [...found[0]], m: [...found[1]] };
+}
+function syncUmNote() {
+  const note = document.getElementById('umNote');
+  if (document.body.dataset.depth !== 'depthUmenu') return;
+  const { d, m } = utProbe();
+  const mWhat = m.length && m.every(u => u === 'menu' || u === 'close') ? '모바일 메뉴 버튼' : '모바일 메뉴';
+  const text = d.length && m.length ? ''
+    : !d.length && !m.length ? '이 디자인은 상점 메뉴가 아이콘으로 표시돼서 표기 방식이 적용되지 않아요.'
+    : m.length ? `데스크톱은 아이콘으로 표시돼서 ${mWhat}에만 적용돼요.`
+    : '모바일은 아이콘으로 표시돼서 데스크톱 메뉴에만 적용돼요.';
+  note.textContent = text; note.hidden = !text;
+}
 function applyUmenu() {
   const [, label, ico] = UMENU.find(o => o[0] === umenu);
   umDd.querySelector('span').textContent = label;
@@ -3896,7 +3961,11 @@ umDd.addEventListener('click', e => { e.stopPropagation(); setUmMenu(umMenu.hidd
 umMenu.addEventListener('click', e => {
   const li = e.target.closest('li');
   if (!li) return;
+  // the labels on screen now (로그인 전/후 as the preview shows it): the ones whose text changes get the swatch highlight
+  const shown = [...previews.querySelectorAll('[data-ut]')].filter(utOnScreen).map(el => [el, el.innerText]);
   umenu = li.dataset.v; setUmMenu(false); applyUmenu(); umDd.focus();
+  const changed = shown.filter(([el, was]) => el.innerText !== was).map(([el]) => ({ el, frame: el.closest('.frame') }));
+  if (changed.length) utFlash(changed);
 });
 document.addEventListener('pointerdown', e => { if (!umMenu.hidden && !e.target.closest('.um-wrap')) setUmMenu(false); });
 const authSeg = document.getElementById('authSeg');
@@ -3911,8 +3980,9 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !umMenu.hi
 applyUmenu();
 
 /* ── 스크롤 depth (Figma 4412:345859): 스크롤 시 헤더 노출 방식 ── */
-var scrollMode = 'reveal'; // 'reveal' 스크롤 올릴 때 노출 | 'fixed' 항상 상단에 고정
-const SCROLL_MODES = [['reveal', '스크롤 올릴 때 노출'], ['fixed', '항상 상단에 고정']];
+var scrollMode = 'reveal'; // 'reveal' 내릴 때 숨기고, 올릴 때 보이기 | 'fixed' 항상 보이기(상단 고정)
+var scrollDemoOn = false; // the option-change demo scrolls like a user, so the real hide / show logic runs
+const SCROLL_MODES = [['reveal', '내릴 때 숨기고, 올릴 때 보이기'], ['fixed', '항상 보이기(상단 고정)']];
 const scDd = document.getElementById('scDd'), scMenu = document.getElementById('scMenu');
 function setScMenu(open) {
   scMenu.hidden = !open; scDd.setAttribute('aria-expanded', String(open));
@@ -3928,8 +3998,43 @@ scDd.addEventListener('click', e => { e.stopPropagation(); setScMenu(scMenu.hidd
 scMenu.addEventListener('click', e => {
   const li = e.target.closest('li');
   if (!li) return;
+  const changed = li.dataset.v !== scrollMode;
   scrollMode = li.dataset.v; setScMenu(false); applyScrollMode(); scDd.focus();
+  if (changed) runScrollDemo();
 });
+// option changed → both previews scroll down, pause, up a little, pause, back to the top (≈2.2s), through the real scroll
+// logic. Mobile distances follow the screen height ratio. Any scroll / click / key in the preview stops it.
+let scrollDemo = null;
+function cancelScrollDemo() {
+  if (!scrollDemo) return;
+  cancelAnimationFrame(scrollDemo.raf); scrollDemo = null;
+  // the demo's last scroll event is still on its way: let it land as part of the demo (header stays as it is)
+  requestAnimationFrame(() => requestAnimationFrame(() => { if (!scrollDemo) scrollDemoOn = false; }));
+}
+function runScrollDemo() {
+  cancelScrollDemo();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const runs = panes.filter(p => !p.node.hidden).map(p => {
+    const sc = p.node.querySelector('.scroller'), k = p.node.querySelector('.frame.m') ? MOBILE_H / DESKTOP_H : 1;
+    return { sc, k };
+  });
+  // [target scrollTop at 1×, duration ms]: down 400 · hold · up 150 · hold · top
+  const steps = [[400, 600], [400, 400], [250, 400], [250, 400], [0, 400]];
+  const ease = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+  runs.forEach(r => { r.sc.scrollTop = 0; r.sc.closest('.frame').classList.remove('is-hdr-away'); });
+  const demo = scrollDemo = { raf: 0 };
+  let i = 0, from = 0, t0 = performance.now();
+  scrollDemoOn = true;
+  const tick = now => {
+    if (scrollDemo !== demo) return;
+    const [to, ms] = steps[i], t = Math.min(1, (now - t0) / ms), y = from + (to - from) * ease(t);
+    runs.forEach(r => { r.sc.scrollTop = Math.round(y * r.k); });
+    if (t >= 1) { from = to; i++; t0 = now; if (i === steps.length) { cancelScrollDemo(); return; } }
+    demo.raf = requestAnimationFrame(tick);
+  };
+  demo.raf = requestAnimationFrame(tick);
+}
+['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(t => previews.addEventListener(t, cancelScrollDemo, { capture: true, passive: true }));
 document.addEventListener('pointerdown', e => { if (!scMenu.hidden && !e.target.closest('.um-wrap')) setScMenu(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !scMenu.hidden) { setScMenu(false); scDd.focus(); } });
 applyScrollMode();
