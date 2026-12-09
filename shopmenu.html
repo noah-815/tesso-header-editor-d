@@ -255,6 +255,11 @@
     animation: hlIn .18s ease-out;
   }
   @keyframes hlIn { from { opacity: 0; } to { opacity: 1; } }
+  /* hovering a colour row (picker closed): the same boxes, lighter */
+  .hl-layer.is-hover .hl-box { border-color: rgba(27,78,254,.35); box-shadow: 0 0 0 1px rgba(255,255,255,.5); }
+  /* the item has a contrast warning: orange, like its swatch ring */
+  .hl-layer.is-warn .hl-box { border-color: #f59e0b; }
+  .hl-layer.is-warn.is-hover .hl-box { border-color: rgba(245,158,11,.45); }
   .frame.is-probing, .frame.is-probing *, .frame.is-probing *::before, .frame.is-probing *::after { transition: none !important; }
   .cpick {
     position: fixed; z-index: 50; width: 238px; padding: 1px; background: #fff;
@@ -376,7 +381,7 @@
   .view-seg.text-seg > button { width: auto; padding: 0 12px; white-space: nowrap; font: 500 13px/1 Pretendard, sans-serif; }
   /* B안: no scrolling in the preview (the 기본 / 스크롤 toggle sets the position) */
   /* B안 in 색상 only: other menus keep the usual preview (scroll, hover, clicks) */
-  body.plan-fixed[data-depth="depthColor"]:not([data-fixed-sv="scroll"]) .scroller { overflow: hidden; }
+  body.plan-fixed:not(.plan-appx)[data-depth="depthColor"]:not([data-fixed-sv="scroll"]) .scroller { overflow: hidden; }
   /* A안 스크롤: the preview can be scrolled by hand; a hint says so when the toggle is picked, then fades */
   .scroll-hint { position: absolute; left: 50%; top: 50%; z-index: 30; display: flex; align-items: center; gap: 8px; padding: 10px 16px 10px 12px;
     border-radius: 999px; background: rgba(24,29,37,.86); color: #fff; font: 500 13px/18px Pretendard, sans-serif; white-space: nowrap;
@@ -757,6 +762,9 @@
 
   /* ── Appendix (개선안): A안 + sections that never disappear, real-colour swatches, page notes ── */
   .sec-go, .media-page, .media-none { display: none; }
+  /* Appendix: the panel still scrolls (wheel · trackpad) but shows no scrollbar */
+  body.plan-appx .editor { scrollbar-width: none; }
+  body.plan-appx .editor::-webkit-scrollbar { display: none; }
   body.plan-appx #colorTabDesc { display: none !important; }
   body.plan-appx .item-group:not([hidden]) { display: block !important; }
   body.plan-appx .item-group.is-media > :is(h3, p) { display: block; }
@@ -3125,6 +3133,8 @@ function createDesktop() {
   // Set 01 swaps the menu for a Close button; Set 05 / 06 keeps it, so Search closes again
   hdr.querySelectorAll('[data-search]').forEach(b => b.addEventListener('click', () => setSearch(state.desk !== '01' ? !local.search : true)));
   hdr.querySelector('[data-close]').addEventListener('click', () => setSearch(false));
+  // Appendix (live preview): a click on the page under the overlay closes the open menu · search
+  scroller.addEventListener('click', e => { if (isAppx() && (local.open || local.search) && !e.target.closest('.hdr')) setSearch(false); });
   input.addEventListener('input', render);
   input.addEventListener('focus', () => { local.caret = false; render(); });
   input.addEventListener('blur', render);
@@ -3186,6 +3196,8 @@ function createMobile() {
   }
   node.querySelectorAll('[data-menu]').forEach(b => b.addEventListener('click', () => { setMenu(true); viewReleased(); }));
   node.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { setMenu(false); viewReleased(); }));
+  // Appendix: a tap on the page beside a drawer (under its overlay) closes it
+  scroller.addEventListener('click', e => { if (isAppx() && local.menu && !e.target.closest('.hdr')) { setMenu(false); viewReleased(); } });
   node.querySelectorAll('[data-msearch]').forEach(b => b.addEventListener('click', () => { setMenu(true, true); viewReleased(); }));
   panel.querySelector('[data-to2]').addEventListener('click', () => { local.depth = 2; render(); });
   panel.querySelector('[data-to1]').addEventListener('click', () => { local.depth = 1; render(); });
@@ -3371,6 +3383,9 @@ function autoShow(key) {
     }
     opts = { ...opts }; delete opts.tone; // never re-point a page's own 헤더 표시 setting
   }
+  // Appendix (live preview): a 헤더 bar colour on an overlapped page shows in the scrolled screen, where the bar really has it
+  // (not the top with a plain look), so the panel folds 미디어 위 헤더 as the preview does
+  if (isAppx() && !r.tone && view === 'default' && overlaps() && !KEEP_SCROLLED.includes(state.desk)) return setView('scroll');
   // B안: the preview stays in its 기본 / 스크롤 state (the panel only lists that state's header)
   // B안: menu · search items force their screen and the toggle follows (setView → fixedSv);
   // bar colours (기본 / 스크롤 items) show in the state picked before the picker opened
@@ -3627,6 +3642,7 @@ const hlInside = (a, b) => {
 const HL_OWN_HIT = el => !(el instanceof SVGElement) && !hasOwnText(el);
 function hlDraw() {
   if (!hl) return;
+  hlLayer.classList.toggle('is-warn', !!itemsEl.querySelector(`.citem[data-key="${hl.key}"].is-warn`)); // follows the warning while editing
   const rects = [];
   for (const { el, frame, edges } of hl.targets) {
     const d = hlDrawn(el, frame);
@@ -3674,9 +3690,10 @@ function hlDraw() {
   boxes.forEach(([x, y, w, h], i) => Object.assign(hlLayer.children[i].style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }));
   hl.raf = requestAnimationFrame(hlDraw);
 }
-function hlShow(key) {
+function hlShow(key, hover) {
   hlHide();
-  hl = { key, targets: hlProbe(key) };
+  hlLayer.classList.toggle('is-hover', !!hover);
+  hl = { key, hover: !!hover, targets: hlProbe(key) };
   hlDraw();
   // the preview may still be switching screens (menu · search open): probe again once it settles
   hl.timer = setTimeout(() => { if (hl && hl.key === key) hl.targets = hlProbe(key); }, 450);
@@ -3823,6 +3840,17 @@ function hlHide() {
   cancelAnimationFrame(hl.raf); clearTimeout(hl.timer);
   hl = null; hlLayer.replaceChildren();
 }
+// hover a colour row while no picker is open: light boxes on what it paints in the current screen (the preview doesn't move)
+itemsEl.addEventListener('mouseover', e => {
+  const row = e.target.closest('.citem');
+  if (!row || !cp.el.hidden || (hl && (hl.key === 'umenu' || (hl.hover && hl.key === row.dataset.key)))) return;
+  hlShow(row.dataset.key, true);
+});
+itemsEl.addEventListener('mouseout', e => {
+  const row = e.target.closest('.citem');
+  if (!row || row.contains(e.relatedTarget) || !hl || !hl.hover) return;
+  hlHide();
+});
 function dragOn(el, onMove) {
   el.addEventListener('pointerdown', e => {
     el.setPointerCapture(e.pointerId);
@@ -4101,7 +4129,8 @@ var fixedSv = 'default';
 // B안: the toggle state picked before a colour picker forced another screen; closing the picker goes back to it
 var pickBase = null;
 // B안's locked preview (toggle-driven, no scrolling / hover) is on only in the 색상 depth
-function fixedOn() { return colorPlan === 'fixed' && document.body.dataset.depth === 'depthColor'; }
+// Appendix runs on A안's panel but has no toggle: its preview is the live one (scroll · hover, 화면 자동 보기)
+function fixedOn() { return colorPlan === 'fixed' && !appx && document.body.dataset.depth === 'depthColor'; }
 var FIXED_SV = ['default', 'menu', 'search', 'scroll']; // B안 toggle: 기본 · 메뉴 · 검색 · 스크롤
 const fixedTab = () => overlaps() && (fixedSv === 'default' || KEEP_SCROLLED.includes(state.desk)) ? 'media' : 'normal';
 const CTAB_DESC = {
@@ -4152,14 +4181,6 @@ function pressSv(sv) {
   pickBase = null; closePicker();
   setView(sv);
   if (sv === 'scroll') showScrollHint(); else hideScrollHint(); // 스크롤: the A안 hint, in Appendix too
-  if (isAppx()) scrollToOpen();
-}
-function scrollToOpen() {
-  const ed = document.querySelector('.editor');
-  const g = [...itemsEl.querySelectorAll('.item-group:not([hidden]):not(.is-collapsed)')][0];
-  if (!g) return;
-  const top = ed.scrollTop + g.getBoundingClientRect().top - ed.getBoundingClientRect().top - 12;
-  ed.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
 }
 const groupKind = g => g.classList.contains('is-media') ? 'media' : g.classList.contains('is-backdrop') ? 'backdrop' : 'header';
 // where a folded section shows: its line and the jump
@@ -4177,12 +4198,25 @@ function secTarget(kind) {
   if (!p) return { text: '겹쳐 쓰는 페이지가 없어요', act: null };
   return { text: `${pageNames()[p]} 맨 위에서 보여요`, act: () => { switchPage(p); pressSv('default'); } };
 }
+// which header the live preview shows: 미디어 위 at the top of an overlapped page (menu · search closed), else 헤더.
+// Hover is left out (it would fold and unfold the panel while the pointer passes). Scrolling the preview folds 미디어 위 헤더.
+function appxShown() {
+  const s = new Set();
+  panes.forEach(p => {
+    if (p.node.hidden) return;
+    const hdr = p.node.querySelector('.hdr'), sc = p.node.querySelector('.scroller');
+    const top = sc.scrollTop <= 0 || KEEP_SCROLLED.includes(state.desk);
+    s.add(overlaps() && top && !hdr.matches('.is-open, .is-search, .is-menu, .is-sheet') ? 'media' : 'header');
+  });
+  return s;
+}
 function syncSections() {
+  const shown = isAppx() ? appxShown() : null;
   itemsEl.querySelectorAll('.item-group').forEach(g => {
     const go = g.querySelector(':scope > .sec-go');
     const kind = groupKind(g);
     if (!isAppx() || kind === 'backdrop') { g.classList.remove('is-collapsed'); g._go = null; go.hidden = true; return; } // the backdrop block folds with 헤더
-    const open = kind === 'media' ? colorTab === 'media' : kind === 'header' ? colorTab !== 'media' : state.view === 'menu' || state.view === 'search';
+    const open = shown.has(kind); // only the header the preview shows; the others fold with a 보기
     g.classList.toggle('is-collapsed', !open);
     const t = open ? null : secTarget(kind);
     go.hidden = !t; g._go = t && t.act;
@@ -4251,7 +4285,7 @@ document.getElementById('planSwitch').addEventListener('click', e => {
   hideScrollHint();
   syncColorTabs(true);
   document.body.classList.toggle('plan-fixed', colorPlan === 'fixed');
-  scrollSeg.hidden = colorPlan !== 'fixed';
+  scrollSeg.hidden = colorPlan !== 'fixed' || appx;
   syncScrollSeg();
   syncDim();
   if (colorPlan === 'fixed') fixedSv = 'default', setView('default'); // start from the top: the preview can't be scrolled by hand
@@ -4563,6 +4597,7 @@ function scheduleTags() {
   queueMicrotask(() => { tagRaf = 0; updateTags(); });
 }
 function updateTags() {
+  if (isAppx()) syncSections(); // the live preview moved (scroll · menu · search): fold the panel to match
   // a header that can't overlap is always 일반 헤더: no tags
   document.body.classList.toggle('no-ptags', !DESKS[state.desk].overlap);
   const want = panelTagState();
