@@ -728,7 +728,8 @@
   .citem .ctext { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding: 7px 0; }
   /* B안: an item the preview doesn't draw in this toggle state — faded */
   /* …also with a contrast warning: the warning mark shows, the row stays faded (not drawn on this screen) */
-  .citem.is-off :is(.swatch, .ctext label, .dev) { opacity: .5; }
+  /* the colour chip keeps its real colour: only the text fades */
+  .citem.is-off :is(.ctext label, .dev) { opacity: .5; }
   .citem .inc { font-size: 11px; line-height: 1.45; color: var(--ui-sub); }
   .citem .inc[hidden] { display: none; }
   .auto-note { margin: 22px 0 0; padding: 12px; border-radius: 8px; background: #f6f7f9; font-size: 11.5px; line-height: 1.55; color: var(--ui-sub); }

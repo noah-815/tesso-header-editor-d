@@ -694,8 +694,7 @@
   body.has-ctabs .item-group.is-header { margin-top: 0; }
   /* B안: no tabs — the 기본 / 스크롤 toggle picks the header shown in the panel */
   body.plan-fixed #colorTabs { display: none !important; }
-  /* B안: the overlay only shows with the menu or search open — its group (and its top line) only in 메뉴 · 검색 */
-  body.plan-fixed[data-depth="depthColor"]:not([data-fixed-sv="menu"]):not([data-fixed-sv="search"]) .item-group.is-backdrop { display: none; }
+  /* A안: 메뉴 펼쳤을 때 뒤 화면 stays in every state; out of 메뉴 · 검색 its 오버레이 fades like the other items (is-off) */
   /* intro above the title (Figma 4555:396470): 12px text-tertiary, 12px to the title, 12px from the title to the list */
   .item-group.is-intro:not([hidden]) { display: flex; flex-direction: column; }
   .item-group.is-intro > p { order: -1; margin: 0 0 12px !important; font-size: 12px !important; line-height: 18px !important; color: #414e61 !important; }
@@ -715,7 +714,8 @@
   .citem .ctext { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding: 7px 0; }
   /* B안: an item the preview doesn't draw in this toggle state — faded */
   /* …also with a contrast warning: the warning mark shows, the row stays faded (not drawn on this screen) */
-  .citem.is-off :is(.swatch, .ctext label, .dev) { opacity: .5; }
+  /* the colour chip keeps its real colour: only the text fades */
+  .citem.is-off :is(.ctext label, .dev) { opacity: .5; }
   .citem .inc { font-size: 11px; line-height: 1.45; color: var(--ui-sub); }
   .citem .inc[hidden] { display: none; }
   .auto-note { margin: 22px 0 0; padding: 12px; border-radius: 8px; background: #f6f7f9; font-size: 11.5px; line-height: 1.55; color: var(--ui-sub); }
@@ -754,10 +754,11 @@
   .media-surface[data-tone="dark"] .warn { background: rgba(251,146,60,.18); color: #fdba74; }
 
   /* ── Appendix (개선안): A안 + sections that never disappear, real-colour swatches, page notes ── */
-  .sec-go, .media-page, .media-logo { display: none; }
+  .sec-go, .media-page, .media-none { display: none; }
   body.plan-appx #colorTabDesc { display: none !important; }
   body.plan-appx .item-group:not([hidden]) { display: block !important; }
   body.plan-appx .item-group.is-media > :is(h3, p) { display: block; }
+  body.plan-appx .item-group.is-header > .item-group.is-backdrop { margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(51,62,76,.1); }
   body.plan-appx .item-group:not([hidden]) ~ .item-group:not([hidden]) { margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(51,62,76,.1); }
   body.plan-appx .item-group.is-collapsed:not([hidden]) { display: flex !important; align-items: center; gap: 8px; }
   body.plan-appx .item-group.is-collapsed > :not(h3):not(.sec-go) { display: none !important; }
@@ -774,17 +775,20 @@
   body.plan-appx .media-use { display: none !important; }
   body.plan-appx .media-page { display: block; margin: 2px 2px 8px; font: 400 11px/15px Pretendard, sans-serif; color: rgba(255,255,255,.72); }
   body.plan-appx .media-surface[data-tone="light"] .media-page { color: #414e61; }
+  body.plan-appx .media-page:empty, body.plan-appx .media-none:empty { display: none; }
+  /* no page uses this colour: an orange line at the bottom of the surface */
+  body.plan-appx .media-none { display: block; margin: 4px 2px 6px; font: 400 11px/15px Pretendard, sans-serif; color: #fbbf24; }
+  body.plan-appx .media-surface[data-tone="light"] .media-none { color: #b45309; }
   .media-page span { display: block; }
   .media-page span + span { margin-top: 2px; }
   .media-page button { padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: inherit; text-decoration: underline; cursor: pointer; }
-  body.plan-appx .media-logo { display: block; margin: 8px 0 6px; background: #fff; }
   /* 스크롤해 보세요: small, under the desktop preview's bottom-right corner */
   .scroll-hint.is-corner { padding: 6px 10px 6px 8px; gap: 6px; font-size: 12px; line-height: 16px; transform: translate(-100%, -6px); }
   .scroll-hint.is-corner.is-on { transform: translate(-100%, 0); }
   .scroll-hint.is-corner svg { width: 16px; height: 16px; }
-  .appx-toast { position: fixed; z-index: 1000; bottom: 32px; padding: 10px 16px; border-radius: 999px; background: rgba(24,29,37,.92); color: #fff;
-    font: 500 13px/18px Pretendard, sans-serif; white-space: nowrap; pointer-events: none; opacity: 0; transform: translate(-50%, 8px); transition: opacity .2s ease, transform .2s ease; }
-  .appx-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+  .appx-toast { position: fixed; z-index: 1000; padding: 12px 20px; box-shadow: 0 8px 24px rgba(0,0,0,.24); border-radius: 999px; background: rgba(24,29,37,.92); color: #fff;
+    font: 500 14px/20px Pretendard, sans-serif; white-space: nowrap; pointer-events: none; opacity: 0; transform: translate(-50%, calc(-50% + 8px)); transition: opacity .2s ease, transform .2s ease; }
+  .appx-toast.is-on { opacity: 1; transform: translate(-50%, -50%); }
   .ctip b { display: block; margin-bottom: 3px; font-weight: 600; color: #fdba74; }
   .ctip p { margin: 0; }
   .ctip p + p { margin-top: 6px; }
@@ -2061,7 +2065,7 @@
       </div>
       <!-- A안 (기본/스크롤): centred over the preview area; the preview doesn't scroll; 기본 / 스크롤 shows the top or the scrolled screen -->
       <div class="view-seg text-seg" id="scrollSeg" role="group" aria-label="미리보기 스크롤 상태" hidden>
-        <button type="button" data-sv="default" aria-pressed="true">기본</button>
+        <button type="button" data-sv="default" aria-pressed="true">맨 위</button>
     <button type="button" data-sv="menu" aria-pressed="false">메뉴</button>
     <button type="button" data-sv="search" aria-pressed="false">검색</button>
         <button type="button" data-sv="scroll" aria-pressed="false">스크롤</button>
@@ -3258,10 +3262,15 @@ function setPageAll() { panes.forEach(p => { p.setPage(); p.setView(state.view);
 
 // preview state, driven by "컬러 수정 중인 화면 자동 보기"
 function setView(view, opts) {
-  if (opts && opts.tone && DESKS[state.desk].overlap && (!canOverlap() || (opts.tone !== 'any' && mediaTone() !== opts.tone))) {
-    const tone = opts.tone === 'any' ? 'dark' : opts.tone;
-    state.page = 'home-' + tone;
-    if (mediaTone() !== tone) state.tone[state.page] = 'auto';
+  const needPage = opts && opts.tone && DESKS[state.desk].overlap && (!canOverlap() || (opts.tone !== 'any' && mediaTone() !== opts.tone));
+  // A안: only to a page that really draws this tone (헤더 표시 as it is); with none, the preview stays and the colour is still edited
+  const usePage = needPage && fixedOn() ? pageUsing(opts.tone === 'any' ? 'dark' : opts.tone) : null;
+  if (needPage && (!fixedOn() || usePage)) {
+    const tone = opts.tone === 'any' ? 'dark' : opts.tone, from = state.page;
+    state.page = usePage || 'home-' + tone;
+    // A안: say why the preview moved to another page
+    if (fixedOn() && state.page !== from) showToast(pageMoveText(tone, state.page));
+    if (!usePage && mediaTone() !== tone) state.tone[state.page] = 'auto';
     document.getElementById('page').value = state.page;
     panes.forEach(p => p.setPage());
     syncDisplay();
@@ -3314,14 +3323,9 @@ itemsEl.querySelector(`.item-group[data-group="${ROLES.findIndex(r => r.group ==
   const use = Object.assign(document.createElement('p'), { className: 'media-use', id: 'mediaUse' });
   surface.appendChild(use);
   g.appendChild(surface);
-  // Appendix: the page line under the tone tabs, and 로고 컬러 for this tone
+  // Appendix: the page line under the tone tabs
   surface.querySelector('.media-seg').after(Object.assign(document.createElement('p'), { className: 'media-page', id: 'mediaPage' }));
-  const logo = document.createElement('div');
-  logo.className = 'logo-box media-logo'; logo.id = 'mediaLogo';
-  logo.innerHTML = '<div class="logo-row"><span>로고 컬러</span><div class="seg logo-seg" role="group" aria-label="미디어 위 로고 컬러">'
-    + '<button type="button" data-mlogo="light">밝은</button><button type="button" data-mlogo="dark">어두운</button></div></div>'
-    + '<p class="hint">로고는 <a class="text-link" href="#" data-to-logo>로고 메뉴</a>에서 바꿀 수 있어요.</p>';
-  surface.insertBefore(logo, use);
+  surface.appendChild(Object.assign(document.createElement('p'), { className: 'media-none', id: 'mediaNone' }));
 }
 // Appendix: each section keeps its title for the plans; a folded one gets a jump to where it shows
 itemsEl.querySelectorAll('.item-group').forEach(g => {
@@ -3333,13 +3337,6 @@ itemsEl.addEventListener('click', e => {
   const t = e.target.closest('.sec-go, .item-group.is-collapsed > h3');
   if (t) { const g = t.closest('.item-group'); if (g._go) g._go(); return; }
   if (e.target.closest('[data-open-display]')) { closePicker(); setPopover(true); return; }
-  if (e.target.closest('[data-to-logo]')) { e.preventDefault(); closePicker(); openDepth('depthLogo'); return; }
-  const ml = e.target.closest('[data-mlogo]');
-  if (ml) {
-    const tone = state.mediaSide, v = ml.dataset.mlogo;
-    toneLogoPages(tone).forEach(p => { state.logoOv[p] = v === autoLogoFor(tone) ? 'auto' : v; });
-    closePicker(); syncDisplay(); syncEditor(); renderAll();
-  }
 });
 
 // show the screen where the item's colour is used
@@ -3349,7 +3346,7 @@ function autoShow(key) {
   if (isAppx() && opts.tone && DESKS[state.desk].overlap) {
     if (!(overlaps() && mediaTone() === opts.tone)) {
       const p = pageUsing(opts.tone);
-      if (p) { switchPage(p); showToast(`${TAB_NAME[opts.tone]} 컬러를 쓰는 ${pageNames()[p]} 페이지로 보여줄게요`); }
+      if (p) { switchPage(p); showToast(pageMoveText(opts.tone, p)); }
     }
     opts = { ...opts }; delete opts.tone; // never re-point a page's own 헤더 표시 setting
   }
@@ -3359,6 +3356,15 @@ function autoShow(key) {
   if (fixedOn() && FIXED_SV.includes(view)) {
     if (view === 'menu' || view === 'search') return setView(view, opts);
     const to = pickBase || fixedSv;
+    // a bar colour the state shown doesn't draw (장바구니 뱃지 under the mobile menu): to the first state that draws it
+    const dv = drawnViews(key);
+    if (dv && dv.length && !dv.includes(to)) {
+      const t = ['default', 'scroll', 'menu', 'search'].find(v => dv.includes(v));
+      setView(t, t === 'default' && opts.tone ? { tone: opts.tone } : {});
+      const name = document.querySelector(`#scrollSeg [data-sv="${t}"]`)?.textContent || t;
+      showToast(`${(byDesk(r.labelBy, state.desk) || r.label)} 항목이 보이는 ${name} 화면으로 이동했어요`);
+      return;
+    }
     return setView(to, to === 'default' && opts.tone ? { tone: opts.tone } : {});
   }
   setView(view, opts);
@@ -3474,7 +3480,7 @@ function cpCommit(skip) {
 function openPicker(key, btn) {
   if (cp.key === key && !cp.el.hidden) return closePicker();
   closePicker(true); // moving to another swatch: keep the state to go back to
-  if (fixedOn() && pickBase === null) pickBase = fixedSv;
+  // A안 · Appendix: a state a colour moved the preview to stays — no jumping back to the earlier toggle (pickBase stays null)
   cp.key = key; cp.obj = state.colors;
   const rgba = hexToRgba(cp.obj[key]);
   Object.assign(cp, rgbToHsv(rgba), { a: rgba.a });
@@ -3719,7 +3725,7 @@ function visProbe() {
   panes.forEach(p => { p.node.hidden = false; });
   const frames = panes.map(p => p.node.querySelector('.frame'));
   const away = frames.map(f => f.classList.contains('is-hdr-away'));
-  if (isAppx()) frames.forEach(f => f.classList.remove('is-hdr-away'));
+  frames.forEach(f => f.classList.remove('is-hdr-away')); // a header hidden by 스크롤 올릴 때 노출 still counts as drawn
   frames.forEach(f => f.classList.add('is-probing'));
   for (const view of VIS_VIEWS) {
     panes.forEach(p => p.setView(view));
@@ -3751,6 +3757,29 @@ function visProbe() {
   frames.forEach(f => { getComputedStyle(f).color; f.classList.remove('is-probing'); });
   frames.forEach((f, i) => f.classList.toggle('is-hdr-away', away[i]));
   return map;
+}
+// a page image that loads after the probe changes the layout (a short page can't scroll, so 스크롤 looked like 맨 위):
+// probe again once the images settle
+let dimReprobe = 0;
+previews.addEventListener('load', e => {
+  if (e.target.tagName !== 'IMG') return;
+  clearTimeout(dimReprobe);
+  dimReprobe = setTimeout(() => {
+    visCache = null;
+    if (!fixedOn()) return;
+    // 스크롤 shown while the page was still too short: put the panes at the scrolled position again
+    if (state.view === 'scroll') panes.forEach(p => p.setView('scroll', lastViewOpts));
+    syncDim();
+  }, 150);
+}, true);
+// the toggle states that draw this item on the panes shown (from the probe), or null when it isn't probed
+function drawnViews(key) {
+  const ctx = [pairKey(), state.page].join('|');
+  if (!visCache || visCache.ctx !== ctx) visCache = { ctx, map: visProbe() };
+  const vis = visCache.map[key];
+  if (!vis) return null;
+  const shown = [viewMode !== 'mobile', viewMode !== 'desktop'].flatMap((on, i) => on ? [i] : []);
+  return VIS_VIEWS.filter(v => (vis[v] || []).some(i => shown.includes(i)));
 }
 function syncDim() {
   const rows = itemsEl.querySelectorAll('.citem');
@@ -3849,12 +3878,13 @@ function syncEditor() {
     b.title = warn ? '잘 안 보이는 컬러가 있어요' : '';
   });
   itemsEl.querySelector('.media-surface').dataset.tone = state.mediaSide;
-  syncMediaUse(); syncMediaPage(); syncMediaLogo();
+  syncMediaUse(); syncMediaPage();
   scheduleTags();
   const logoWarn = document.getElementById('logoWarn'), li = logoIssue();
   logoWarn.hidden = !li; logoWarn.dataset.tip = li || '';
   logoWarn.setAttribute('aria-label', li ? li.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() : '');
   if (ctipFor && (ctipFor.hidden || !ctipFor.dataset.tip)) hideTip(); else if (ctipFor) showTip(ctipFor);
+  syncAppxBackdrop();
   // a group with nothing to edit for this pairing goes too
   itemsEl.querySelectorAll('.item-group').forEach(g => {
     g.hidden = !g.querySelector('.citem:not([hidden])');
@@ -3967,6 +3997,8 @@ document.getElementById('page').addEventListener('change', e => {
   syncEditor();
   syncDisplay();
   setPageAll();
+  // syncEditor above probed the panes before they showed the new page: probe again on the page shown
+  visCache = null; syncDim();
 });
 
 /* ── 헤더 표시: per-page overlap, offered when the header can overlap and the page starts with a hero ── */
@@ -4098,8 +4130,8 @@ function switchPage(p) {
 function pressSv(sv) {
   pickBase = null; closePicker();
   setView(sv);
-  if (isAppx()) { appxHintDone(); scrollToOpen(); return; }
-  if (sv === 'scroll') showScrollHint(); else hideScrollHint();
+  if (sv === 'scroll') showScrollHint(); else hideScrollHint(); // 스크롤: the A안 hint, in Appendix too
+  if (isAppx()) scrollToOpen();
 }
 function scrollToOpen() {
   const ed = document.querySelector('.editor');
@@ -4127,8 +4159,8 @@ function secTarget(kind) {
 function syncSections() {
   itemsEl.querySelectorAll('.item-group').forEach(g => {
     const go = g.querySelector(':scope > .sec-go');
-    if (!isAppx()) { g.classList.remove('is-collapsed'); g._go = null; return; }
     const kind = groupKind(g);
+    if (!isAppx() || kind === 'backdrop') { g.classList.remove('is-collapsed'); g._go = null; go.hidden = true; return; } // the backdrop block folds with 헤더
     const open = kind === 'media' ? colorTab === 'media' : kind === 'header' ? colorTab !== 'media' : state.view === 'menu' || state.view === 'search';
     g.classList.toggle('is-collapsed', !open);
     const t = open ? null : secTarget(kind);
@@ -4140,15 +4172,15 @@ function syncSections() {
 function appxGroupText(g) {
   const kind = groupKind(g), ov = DESKS[state.desk].overlap;
   if (kind === 'media') return ['미디어 위 헤더', '페이지 최상단 이미지·영상 위에 헤더가 겹쳐 있을 때 쓰는 컬러예요. 미디어 밝기에 따라 어두운 · 밝은 컬러 중 하나가 적용돼요.'];
-  if (kind === 'header') return [ov ? '스크롤·호버 헤더' : '헤더', '헤더 바, 펼친 메뉴, 검색 화면에 적용돼요.' + (ov ? '\n겹친 헤더는 스크롤하거나 마우스를 올리면 이 컬러로 바뀌어요.' : '')];
+  if (kind === 'header') return ['헤더', '헤더 바, 펼친 메뉴, 검색 화면에 적용돼요.' + (ov ? '\n겹친 헤더는 스크롤하거나 마우스를 올리면 이 컬러로 바뀌어요.' : '')];
   return null;
 }
-// the toggle's names: 맨 위 (기본 on headers that never overlap) · 메뉴 · 검색 · 스크롤·호버
+// the toggle's names: 맨 위 (기본 on headers that never overlap) · 메뉴 · 검색 · 스크롤
 function syncSvLabels() {
   document.querySelectorAll('#scrollSeg button[data-sv]').forEach(b => {
     const sv = b.dataset.sv;
     if (!b.dataset.label) b.dataset.label = b.textContent; // A안's own name
-    b.textContent = !isAppx() ? b.dataset.label : sv === 'default' ? (DESKS[state.desk].overlap ? '맨 위' : '기본') : sv === 'scroll' ? '스크롤·호버' : b.dataset.label;
+    b.textContent = !isAppx() ? b.dataset.label : sv === 'default' ? (DESKS[state.desk].overlap ? '맨 위' : '기본') : b.dataset.label;
   });
 }
 // one line under the 어두운 / 밝은 미디어 위 tabs: the page shown and this colour
@@ -4157,46 +4189,35 @@ function syncMediaPage() {
   if (!el || !isAppx()) return;
   const names = pageNames(), tab = state.mediaSide, cur = names[state.page] || state.page, use = mediaUse()[tab];
   const curTone = overlaps() ? mediaTone() : null;
-  const line = curTone === tab ? `${cur} 페이지에 지금 쓰이는 컬러예요.`
-    : !use.length ? '지금은 이 컬러를 쓰는 페이지가 없어요.'
-    : (curTone ? `${cur} 페이지는 ${TAB_NAME[curTone]} 컬러를 써요.` : `${cur} 페이지는 헤더를 미디어 위에 겹치지 않아요.`) + ` 이 컬러는 ${use.join(', ')} 페이지에 쓰여요.`;
+  // no line about which page uses which tone; only 'no page uses it' (orange, at the bottom) and a page's own 헤더 표시 pick
+  const line = '';
   const own = canOverlap() && state.overlap[state.page] && state.tone[state.page] !== 'auto'
     ? `<span>${cur} 페이지는 직접 ‘${TAB_NAME[state.tone[state.page]]}’로 정해 뒀어요 · <button type="button" data-open-display>변경</button></span>` : '';
-  el.innerHTML = `<span>${line}</span>${own}`;
+  el.innerHTML = (line ? `<span>${line}</span>` : '') + own;
+  document.getElementById('mediaNone').textContent = curTone !== tab && !use.length ? '지금은 이 컬러를 쓰는 페이지가 없어요.' : '';
 }
-// 로고 컬러 per 미디어 tone: the same state as 헤더 표시 › 로고 컬러 of the pages on that tone
-const autoLogoFor = tone => ['08', '09'].includes(state.desk) ? 'dark' : tone === 'dark' ? 'light' : 'dark';
-function toneLogoPages(tone) {
-  const all = Object.keys(PAGES).filter(p => PAGES[p].hero && pageTone(p) === tone), used = all.filter(p => state.overlap[p]);
-  return used.length ? used : all.length ? all : Object.keys(PAGES).filter(p => (PAGES[p].hero || {}).tone === tone);
+// Appendix: 메뉴 펼쳤을 때 뒤 화면 is a block inside 헤더 (under 로고 컬러), as in A안 — it folds with 헤더 and
+// never hides by state; out of 메뉴 · 검색 its 오버레이 just fades like the other items
+function syncAppxBackdrop() {
+  const bd = itemsEl.querySelector('.item-group.is-backdrop'), hd = itemsEl.querySelector('.item-group.is-header');
+  if (!bd || !hd) return;
+  const row = bd.querySelector('.citem[data-key="rBackdrop"]');
+  if (isAppx()) {
+    if (bd.parentElement !== hd) hd.appendChild(bd);
+    if (row) { const dev = row.querySelector('.dev'); dev.hidden = false; dev.textContent = 'PC'; }
+  } else if (bd.parentElement !== itemsEl) hd.after(bd);
 }
-const toneLogo = tone => toneLogoPages(tone).map(p => state.logoOv[p]).find(v => v && v !== 'auto') || autoLogoFor(tone);
-function syncMediaLogo() {
-  if (!isAppx()) return;
-  const v = toneLogo(state.mediaSide);
-  document.querySelectorAll('#mediaLogo [data-mlogo]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mlogo === v)));
-}
-// 스크롤해 보세요 (Appendix): once a session, at 맨 위 · 기본, small in the desktop preview's corner
-let appxHintSeen = false;
-function appxHint() {
-  if (!isAppx() || appxHintSeen || !fixedOn() || state.view !== 'default') return;
-  const fr = [...previews.querySelectorAll('.frame')].find(el => el.offsetParent && !el.classList.contains('m'));
-  if (!fr) return;
-  appxHintSeen = true;
-  const r = fr.getBoundingClientRect(), st = document.getElementById('stage').getBoundingClientRect(), h = scrollHints[0];
-  clearTimeout(hintTimer);
-  h.classList.add('is-corner');
-  h.style.left = r.right - st.left + 'px';
-  h.style.top = (r.bottom - st.top + 10) + 'px'; // just under the frame: covers no content
-  requestAnimationFrame(() => h.classList.add('is-on'));
-}
-function appxHintDone() { appxHintSeen = true; hideScrollHint(); }
+// Appendix shows no 스크롤해 보세요 hint; the old one goes when a toggle is pressed
+function appxHintDone() { hideScrollHint(); }
+// the preview moved to the page that uses the colour being edited
+function pageMoveText(tone, p) { return `${tone === 'light' ? '밝은' : '어두운'} 미디어 위 컬러가 쓰이는 ${pageNames()[p]} 페이지로 이동했어요`; }
 let toastTimer = 0;
 function showToast(text) {
-  const t = document.getElementById('appxToast'), st = document.getElementById('stage').getBoundingClientRect();
-  t.textContent = text; t.style.left = (st.left + st.width / 2) + 'px';
+  // centred on the preview area, where the eye is
+  const t = document.getElementById('appxToast'), st = previews.getBoundingClientRect();
+  t.textContent = text; t.style.left = (st.left + st.width / 2) + 'px'; t.style.top = (st.top + st.height / 2) + 'px';
   t.classList.add('is-on');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('is-on'), 2000);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('is-on'), 2400);
 }
 document.getElementById('planSwitch').addEventListener('click', e => {
   const b = e.target.closest('button');
@@ -4214,7 +4235,6 @@ document.getElementById('planSwitch').addEventListener('click', e => {
   syncDim();
   if (colorPlan === 'fixed') fixedSv = 'default', setView('default'); // start from the top: the preview can't be scrolled by hand
   syncEditor();
-  appxHint();
 });
 const scrollSeg = document.getElementById('scrollSeg');
 scrollSeg.addEventListener('click', e => {
@@ -4248,12 +4268,6 @@ function showScrollHint() {
 function hideScrollHint() { clearTimeout(hintTimer); scrollHints.forEach(h => h.classList.remove('is-on')); }
 previews.addEventListener('wheel', hideScrollHint, { passive: true });
 previews.addEventListener('touchstart', hideScrollHint, { passive: true });
-previews.addEventListener('wheel', e => {
-  if (!isAppx() || !fixedOn()) return;
-  appxHintDone();
-  if (state.view === 'default' && e.deltaY > 0) pressSv('scroll');
-}, { passive: true });
-previews.addEventListener('touchstart', () => { if (isAppx()) appxHintDone(); }, { passive: true });
 function syncScrollSeg() {
   syncSvLabels();
   document.body.classList.toggle('fixed-open', fixedOn() && (state.view === 'menu' || state.view === 'search'));
@@ -4272,7 +4286,6 @@ function openDepth(id, title) {
   // B안: the toggle and the locked preview are 색상 only — entering or leaving it starts from 기본 at the top
   hideScrollHint();
   if (colorPlan === 'fixed') { fixedSv = 'default'; setView('default'); }
-  if (id === 'depthColor') appxHint();
   scheduleTags();
   if (title) document.getElementById('otherTitle').textContent = title;
   document.querySelector('.editor').scrollTop = 0;
