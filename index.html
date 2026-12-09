@@ -381,7 +381,7 @@
   .view-seg.text-seg > button { width: auto; padding: 0 12px; white-space: nowrap; font: 500 13px/1 Pretendard, sans-serif; }
   /* B안: no scrolling in the preview (the 기본 / 스크롤 toggle sets the position) */
   /* B안 in 색상 only: other menus keep the usual preview (scroll, hover, clicks) */
-  body.plan-fixed:not(.plan-appx)[data-depth="depthColor"]:not([data-fixed-sv="scroll"]) .scroller { overflow: hidden; }
+  body.plan-fixed[data-depth="depthColor"]:not([data-fixed-sv="scroll"]) .scroller { overflow: hidden; }
   /* A안 스크롤: the preview can be scrolled by hand; a hint says so when the toggle is picked, then fades */
   .scroll-hint { position: absolute; left: 50%; top: 50%; z-index: 30; display: flex; align-items: center; gap: 8px; padding: 10px 16px 10px 12px;
     border-radius: 999px; background: rgba(24,29,37,.86); color: #fff; font: 500 13px/18px Pretendard, sans-serif; white-space: nowrap;
@@ -760,45 +760,25 @@
   .media-seg button.has-warn::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 5px; border-radius: 50%; background: #f59e0b; vertical-align: 2px; }
   .media-surface[data-tone="dark"] .warn { background: rgba(251,146,60,.18); color: #fdba74; }
 
-  /* ── Appendix (개선안): A안 + sections that never disappear, real-colour swatches, page notes ── */
-  .sec-go, .media-page, .media-none { display: none; }
-  /* Appendix: the panel still scrolls (wheel · trackpad) but shows no scrollbar */
-  body.plan-appx .editor { scrollbar-width: none; }
-  body.plan-appx .editor::-webkit-scrollbar { display: none; }
-  body.plan-appx #colorTabDesc { display: none !important; }
-  body.plan-appx .item-group:not([hidden]) { display: block !important; }
-  body.plan-appx .item-group.is-media > :is(h3, p) { display: block; }
-  body.plan-appx .item-group.is-header > .item-group.is-backdrop { margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(51,62,76,.1); }
-  body.plan-appx .item-group:not([hidden]) ~ .item-group:not([hidden]) { margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(51,62,76,.1); }
-  body.plan-appx .item-group.is-collapsed:not([hidden]) { display: flex !important; align-items: center; gap: 8px; }
-  body.plan-appx .item-group.is-collapsed > :not(h3):not(.sec-go) { display: none !important; }
-  body.plan-appx .item-group.is-collapsed > h3 { flex: 1; min-width: 0; opacity: .4; cursor: pointer; }
-  body.plan-appx .item-group.is-collapsed > .sec-go:not([hidden]) { display: inline-flex; }
-  .sec-go { flex: none; gap: 4px; align-items: center; padding: 2px 0; border: 0; background: none; cursor: pointer; font: 400 11px/14px Pretendard, sans-serif; color: #667080; white-space: nowrap; }
-  .sec-go b { font-weight: 600; color: #1b4efe; }
-  .sec-go:hover b { text-decoration: underline; }
-  .sec-go:disabled { cursor: default; }
-  /* a faded item keeps its real colour: only the text fades */
-  body.plan-appx .citem.is-off .swatch { opacity: 1; }
-  body.plan-appx .media-surface.is-unused .citem { opacity: 1; }
-  body.plan-appx .media-surface.is-unused .citem :is(.ctext label, .dev) { opacity: .55; }
-  body.plan-appx .media-use { display: none !important; }
-  body.plan-appx .media-page { display: block; margin: 2px 2px 8px; font: 400 11px/15px Pretendard, sans-serif; color: rgba(255,255,255,.72); }
-  body.plan-appx .media-surface[data-tone="light"] .media-page { color: #414e61; }
-  body.plan-appx .media-page:empty, body.plan-appx .media-none:empty { display: none; }
-  /* no page uses this colour: an orange line at the bottom of the surface */
-  body.plan-appx .media-none { display: block; margin: 4px 2px 6px; font: 400 11px/15px Pretendard, sans-serif; color: #fbbf24; }
-  body.plan-appx .media-surface[data-tone="light"] .media-none { color: #b45309; }
-  .media-page span { display: block; }
-  .media-page span + span { margin-top: 2px; }
-  .media-page button { padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: inherit; text-decoration: underline; cursor: pointer; }
-  /* 스크롤해 보세요: small, under the desktop preview's bottom-right corner */
-  .scroll-hint.is-corner { padding: 6px 10px 6px 8px; gap: 6px; font-size: 12px; line-height: 16px; transform: translate(-100%, -6px); }
-  .scroll-hint.is-corner.is-on { transform: translate(-100%, 0); }
-  .scroll-hint.is-corner svg { width: 16px; height: 16px; }
-  .appx-toast { position: fixed; z-index: 1000; padding: 12px 20px; box-shadow: 0 8px 24px rgba(0,0,0,.24); border-radius: 999px; background: rgba(24,29,37,.92); color: #fff;
+  .page-toast { position: fixed; z-index: 1000; padding: 12px 20px; box-shadow: 0 8px 24px rgba(0,0,0,.24); border-radius: 999px; background: rgba(24,29,37,.92); color: #fff;
     font: 500 14px/20px Pretendard, sans-serif; white-space: nowrap; pointer-events: none; opacity: 0; transform: translate(-50%, calc(-50% + 8px)); transition: opacity .2s ease, transform .2s ease; }
-  .appx-toast.is-on { opacity: 1; transform: translate(-50%, -50%); }
+  .page-toast.is-on { opacity: 1; transform: translate(-50%, -50%); }
+  /* ── B안 · 패널 토글: A안 with the state toggle at the top of the 색상 panel ── */
+  .bp-top, .sv-tag { display: none; }
+  /* the panel still scrolls (wheel · trackpad) but shows no scrollbar */
+  body.plan-bpanel .editor { scrollbar-width: none; }
+  body.plan-bpanel .editor::-webkit-scrollbar { display: none; }
+  body.plan-bpanel #depthColor > .depth-head { position: sticky; top: 0; z-index: 6; background: var(--ui-panel); }
+  body.plan-bpanel #depthColor .bp-top { display: block; position: sticky; top: 56px; z-index: 5; padding: 0 20px 12px; background: var(--ui-panel); }
+  /* segmentedControl (Figma 4628:290353): base-02 track, 3px inset, items fill; selected white + shadow_03, semibold primary */
+  .bp-top #scrollSeg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; padding: 3px; border-radius: 8px; background: #f6f7f9; }
+  .bp-top #scrollSeg > button { width: auto; height: 32px; padding: 6px 12px; border-radius: 6px; font: 400 14px/20px Pretendard, sans-serif; color: #667080; }
+  .bp-top #scrollSeg > button:hover { color: #000; }
+  .bp-top #scrollSeg > button[aria-pressed="true"] { font-weight: 600; color: #000; background: #fff; box-shadow: 0 1px 1px rgba(65,78,97,.08), 0 2px 8px rgba(65,78,97,.16); }
+  .sv-desc { margin: 8px 2px 0; font: 400 11px/15px Pretendard, sans-serif; color: #667080; }
+  .sv-desc b { font-weight: 400; color: var(--ui-text); }
+  body.plan-bpanel[data-depth="depthColor"] .sv-tag { display: block; position: absolute; left: 0; top: calc(100% + 10px); z-index: 5; padding: 4px 9px; border-radius: 999px;
+    background: rgba(17,20,26,.72); color: #fff; font: 500 11px/14px Pretendard, sans-serif; white-space: nowrap; pointer-events: none; }
   .ctip b { display: block; margin-bottom: 3px; font-weight: 600; color: #fdba74; }
   .ctip p { margin: 0; }
   .ctip p + p { margin-top: 6px; }
@@ -1901,9 +1881,8 @@
   <button type="button" class="text-btn" id="openDesigns" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M13.0563 13.5394C12.9787 13.2496 13.2936 12.9934 13.5828 13.1113L18.2476 15.0164C18.5288 15.1312 18.4904 15.5216 18.1898 15.6024L16.0365 16.1794C15.9595 16.2 15.8876 16.2363 15.8265 16.286C15.7653 16.3357 15.7158 16.3975 15.6825 16.4666L14.8971 18.0926C14.7639 18.3686 14.3438 18.3442 14.2664 18.056L13.0563 13.5394ZM17.5868 3.34001C18.0069 3.38278 18.3346 3.73787 18.3346 4.16927V14.2547L17.0016 13.7111V11.4748H3.00098V15.3363H12.7406L13.0978 16.6693H2.5013C2.04107 16.6693 1.66797 16.2962 1.66797 15.8359V4.16927C1.66797 3.70903 2.04106 3.33594 2.5013 3.33594H17.5013L17.5868 3.34001ZM3.00098 10.1418H17.0016V4.66895H3.00098V10.1418ZM6.37744 5.54867C6.74563 5.54867 7.04395 5.84698 7.04395 6.21517C7.04373 6.58317 6.7455 6.88167 6.37744 6.88167H4.52848C4.16043 6.88167 3.8622 6.58317 3.86198 6.21517C3.86198 5.84698 4.16029 5.54867 4.52848 5.54867H6.37744Z"/></svg>다른 헤더 디자인 보기</button>
   <div class="version-switch" id="planSwitch" role="group" aria-label="프로토타입: 컬러 화면 안">
     <button type="button" data-plan="fixed" aria-pressed="true" title="프리뷰 스크롤 없이 기본 · 스크롤 상태를 토글로 봐요">A안 · 토글</button>
-    <button type="button" data-plan="tabs" aria-pressed="false" title="일반 헤더 · 미디어 위 헤더를 탭으로 나눠요">B안 · 탭</button>
-    <button type="button" data-plan="list" aria-pressed="false" title="한 목록에 헤더 겹침 · 헤더 컬러를 함께 보여줘요">C안 · 목록</button>
-    <button type="button" data-plan="appx" aria-pressed="false" title="A안을 바탕으로 한 개선안: 섹션이 사라지지 않고 접혀요">Appendix · 개선안</button>
+    <button type="button" data-plan="panel" aria-pressed="false" title="A안 + 상태 토글을 색상 패널 맨 위에 둬요">B안 · 패널 토글</button>
+    <button type="button" data-plan="tabs" aria-pressed="false" title="일반 헤더 · 미디어 위 헤더를 탭으로 나눠요">C안 · 탭</button>
   </div>
   <!-- prototype case: whether a page shows the header over light media (Shop's 헤더 표시 · 겹침) -->
   <div class="version-switch case-switch" id="mediaCase" role="group" aria-label="프로토타입: 미디어 케이스">
@@ -2034,6 +2013,8 @@
 
   <div class="depth is-hidden" id="depthColor">
   <div class="depth-head"><button type="button" class="back-btn" data-back aria-label="뒤로"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M9.80667 4.47333C10.0667 4.73333 10.0667 5.15333 9.80667 5.41333L7.22 8L9.80667 10.5867C10.0667 10.8467 10.0667 11.2667 9.80667 11.5267C9.54667 11.7867 9.12667 11.7867 8.86667 11.5267L5.80667 8.46667C5.54667 8.20667 5.54667 7.78667 5.80667 7.52667L8.86667 4.46667C9.12 4.21333 9.54667 4.21333 9.80667 4.47333Z"/></svg></button><h2>색상</h2></div>
+  <!-- B안 · 패널 토글: the preview state toggle (#scrollSeg, moved here) and a line on the state -->
+  <div class="bp-top" id="bpTop"><p class="sv-desc" id="svDesc"></p></div>
   <!-- A안 (default): 일반 헤더 / 미디어 위 헤더 tabs (Figma 4339:216012), only for headers that can overlap -->
   <div class="color-tabs" id="colorTabs" role="tablist" aria-label="컬러 구분" hidden>
     <button type="button" role="tab" data-ctab="normal" aria-selected="true">일반 헤더</button>
@@ -2109,7 +2090,7 @@
       </div>
     </div>
     <div class="previews" id="previews"></div>
-    <div class="appx-toast" id="appxToast" role="status" aria-live="polite"></div>
+    <div class="page-toast" id="pageToast" role="status" aria-live="polite"></div>
     <div class="scroll-hint" id="scrollHint" role="status" aria-live="polite"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5.5" y="2.5" width="9" height="15" rx="4.5" fill="none" stroke="currentColor" stroke-width="1.4"/><rect class="wheel" x="9.25" y="5.5" width="1.5" height="3" rx=".75" fill="currentColor"/></svg><span>스크롤해 보세요</span></div>
   </div>
 </main>
@@ -2735,9 +2716,7 @@ const groupDesc = g => typeof g.desc === 'function' ? g.desc() : g.desc;
 function syncGroupText(g) {
   const r = ROLES[g.dataset.group], p = g.querySelector(':scope > p');
   if (!r || !p) return;
-  const h = g.querySelector(':scope > h3'), ax = isAppx() ? appxGroupText(g) : null;
-  if (h) h.textContent = ax ? ax[0] : g.dataset.title;
-  p.textContent = ax ? ax[1] : groupDesc(r);
+  p.textContent = groupDesc(r);
 }
 const itemOpts = item => ({ ...(item.opts || {}), ...((ITEM_OPTS_BY[item.key] || {})[state.desk] || {}) });
 const ITEM = Object.fromEntries(ITEMS.filter(i => i.key).map(i => [i.key, i]));
@@ -3133,8 +3112,6 @@ function createDesktop() {
   // Set 01 swaps the menu for a Close button; Set 05 / 06 keeps it, so Search closes again
   hdr.querySelectorAll('[data-search]').forEach(b => b.addEventListener('click', () => setSearch(state.desk !== '01' ? !local.search : true)));
   hdr.querySelector('[data-close]').addEventListener('click', () => setSearch(false));
-  // Appendix (live preview): a click on the page under the overlay closes the open menu · search
-  scroller.addEventListener('click', e => { if (isAppx() && (local.open || local.search) && !e.target.closest('.hdr')) setSearch(false); });
   input.addEventListener('input', render);
   input.addEventListener('focus', () => { local.caret = false; render(); });
   input.addEventListener('blur', render);
@@ -3196,8 +3173,6 @@ function createMobile() {
   }
   node.querySelectorAll('[data-menu]').forEach(b => b.addEventListener('click', () => { setMenu(true); viewReleased(); }));
   node.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { setMenu(false); viewReleased(); }));
-  // Appendix: a tap on the page beside a drawer (under its overlay) closes it
-  scroller.addEventListener('click', e => { if (isAppx() && local.menu && !e.target.closest('.hdr')) { setMenu(false); viewReleased(); } });
   node.querySelectorAll('[data-msearch]').forEach(b => b.addEventListener('click', () => { setMenu(true, true); viewReleased(); }));
   panel.querySelector('[data-to2]').addEventListener('click', () => { local.depth = 2; render(); });
   panel.querySelector('[data-to1]').addEventListener('click', () => { local.depth = 1; render(); });
@@ -3356,36 +3331,12 @@ itemsEl.querySelector(`.item-group[data-group="${ROLES.findIndex(r => r.group ==
   const use = Object.assign(document.createElement('p'), { className: 'media-use', id: 'mediaUse' });
   surface.appendChild(use);
   g.appendChild(surface);
-  // Appendix: the page line under the tone tabs
-  surface.querySelector('.media-seg').after(Object.assign(document.createElement('p'), { className: 'media-page', id: 'mediaPage' }));
-  surface.appendChild(Object.assign(document.createElement('p'), { className: 'media-none', id: 'mediaNone' }));
 }
-// Appendix: each section keeps its title for the plans; a folded one gets a jump to where it shows
-itemsEl.querySelectorAll('.item-group').forEach(g => {
-  g.dataset.title = g.querySelector(':scope > h3').textContent;
-  const go = Object.assign(document.createElement('button'), { type: 'button', className: 'sec-go', hidden: true });
-  g.querySelector(':scope > h3').after(go);
-});
-itemsEl.addEventListener('click', e => {
-  const t = e.target.closest('.sec-go, .item-group.is-collapsed > h3');
-  if (t) { const g = t.closest('.item-group'); if (g._go) g._go(); return; }
-  if (e.target.closest('[data-open-display]')) { closePicker(); setPopover(true); return; }
-});
 
 // show the screen where the item's colour is used
 function autoShow(key) {
   const r = ROLE[key], view = roleView(r);
   let opts = roleOpts(r);
-  if (isAppx() && opts.tone && DESKS[state.desk].overlap) {
-    if (!(overlaps() && mediaTone() === opts.tone)) {
-      const p = pageUsing(opts.tone);
-      if (p) { switchPage(p); showToast(pageMoveText(opts.tone, p)); }
-    }
-    opts = { ...opts }; delete opts.tone; // never re-point a page's own 헤더 표시 setting
-  }
-  // Appendix (live preview): a 헤더 bar colour on an overlapped page shows in the scrolled screen, where the bar really has it
-  // (not the top with a plain look), so the panel folds 미디어 위 헤더 as the preview does
-  if (isAppx() && !r.tone && view === 'default' && overlaps() && !KEEP_SCROLLED.includes(state.desk)) return setView('scroll');
   // B안: the preview stays in its 기본 / 스크롤 state (the panel only lists that state's header)
   // B안: menu · search items force their screen and the toggle follows (setView → fixedSv);
   // bar colours (기본 / 스크롤 items) show in the state picked before the picker opened
@@ -3516,7 +3467,7 @@ function cpCommit(skip) {
 function openPicker(key, btn) {
   if (cp.key === key && !cp.el.hidden) return closePicker();
   closePicker(true); // moving to another swatch: keep the state to go back to
-  // A안 · Appendix: a state a colour moved the preview to stays — no jumping back to the earlier toggle (pickBase stays null)
+  // A안 · B안: a state a colour moved the preview to stays — no jumping back to the earlier toggle (pickBase stays null)
   cp.key = key; cp.obj = state.colors;
   const rgba = hexToRgba(cp.obj[key]);
   Object.assign(cp, rgbToHsv(rgba), { a: rgba.a });
@@ -3927,13 +3878,12 @@ function syncEditor() {
     b.title = warn ? '잘 안 보이는 컬러가 있어요' : '';
   });
   itemsEl.querySelector('.media-surface').dataset.tone = state.mediaSide;
-  syncMediaUse(); syncMediaPage();
+  syncMediaUse();
   scheduleTags();
   const logoWarn = document.getElementById('logoWarn'), li = logoIssue();
   logoWarn.hidden = !li; logoWarn.dataset.tip = li || '';
   logoWarn.setAttribute('aria-label', li ? li.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() : '');
   if (ctipFor && (ctipFor.hidden || !ctipFor.dataset.tip)) hideTip(); else if (ctipFor) showTip(ctipFor);
-  syncAppxBackdrop();
   // a group with nothing to edit for this pairing goes too
   itemsEl.querySelectorAll('.item-group').forEach(g => {
     g.hidden = !g.querySelector('.citem:not([hidden])');
@@ -3946,7 +3896,6 @@ function syncEditor() {
     tag.textContent = `블러 ${c[bk.px]}`;
   }
   document.querySelectorAll('#logoSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.logo === state.logo)));
-  syncSections();
   syncDim();
 }
 
@@ -4066,7 +4015,7 @@ function syncDisplay() {
   badge.querySelector('b').textContent = !canOverlap() ? '겹칠 수 없음' : overlaps() ? '겹침' : '기본';
   document.getElementById('overlap').checked = !!state.overlap[state.page];
   document.getElementById('ovColors').classList.toggle('is-hidden', !state.overlap[state.page]);
-  syncMediaUse(); syncMediaPage();
+  syncMediaUse();
   document.querySelectorAll('.pick').forEach(b => {
     const k = b.dataset.pick;
     b.querySelector('b').textContent = PICKS[k].list.find(([v]) => v === state[PICKS[k].field][state.page])[1];
@@ -4129,8 +4078,7 @@ var fixedSv = 'default';
 // B안: the toggle state picked before a colour picker forced another screen; closing the picker goes back to it
 var pickBase = null;
 // B안's locked preview (toggle-driven, no scrolling / hover) is on only in the 색상 depth
-// Appendix runs on A안's panel but has no toggle: its preview is the live one (scroll · hover, 화면 자동 보기)
-function fixedOn() { return colorPlan === 'fixed' && !appx && document.body.dataset.depth === 'depthColor'; }
+function fixedOn() { return colorPlan === 'fixed' && document.body.dataset.depth === 'depthColor'; }
 var FIXED_SV = ['default', 'menu', 'search', 'scroll']; // B안 toggle: 기본 · 메뉴 · 검색 · 스크롤
 const fixedTab = () => overlaps() && (fixedSv === 'default' || KEEP_SCROLLED.includes(state.desk)) ? 'media' : 'normal';
 const CTAB_DESC = {
@@ -4138,7 +4086,7 @@ const CTAB_DESC = {
   media: '<b>페이지 최상단 이미지·영상 위에 헤더가 겹쳐 있을 때 쓰는 컬러</b>예요. 미디어 밝기에 따라 어두운 · 밝은 컬러 중 하나가 적용돼요.',
 };
 function syncColorTabs(force) {
-  const on = colorPlan !== 'list' && DESKS[state.desk].overlap; // A안 · B안 use the tabs
+  const on = DESKS[state.desk].overlap;
   const ctx = [state.desk, state.page, overlaps()].join('|');
   if (colorPlan === 'fixed') colorTab = fixedTab();
   else if (force || ctx !== ctabCtx) colorTab = overlaps() ? 'media' : 'normal';
@@ -4152,7 +4100,6 @@ function syncColorTabs(force) {
   desc.innerHTML = (colorPlan === 'fixed' && CTAB_DESC[colorTab] ? '<span class="ctab-title">미디어 위 헤더</span>' : '') + CTAB_DESC[colorTab];
   document.querySelectorAll('#colorTabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.ctab === colorTab)));
   document.querySelectorAll('#items .item-group').forEach(syncGroupText); // descs that follow the plan · tab
-  syncSections();
   scheduleTags();
 }
 document.getElementById('colorTabs').addEventListener('click', e => {
@@ -4163,10 +4110,7 @@ document.getElementById('colorTabs').addEventListener('click', e => {
   syncColorTabs();
 });
 
-/* ── Appendix (개선안): A안 plus — toggle names that say the state, sections that stay (folded), page notes, logo per media ── */
-var appx = false;
-function isAppx() { return appx && colorPlan === 'fixed'; } // hoisted: start-up calls reach it early
-const TAB_NAME = { dark: '어두운 미디어 위', light: '밝은 미디어 위' };
+/* ── pages that use a media tone, and the toast when the preview moves to one (A안 · B안) ── */
 const pageNames = () => Object.fromEntries([...document.getElementById('page').options].map(o => [o.value, o.textContent.trim()]));
 const pageTone = p => state.tone[p] !== 'auto' ? state.tone[p] : (PAGES[p].hero || {}).tone || 'dark';
 // the first page that draws the header over this tone (hero + 겹침 on)
@@ -4180,96 +4124,14 @@ function switchPage(p) {
 function pressSv(sv) {
   pickBase = null; closePicker();
   setView(sv);
-  if (sv === 'scroll') showScrollHint(); else hideScrollHint(); // 스크롤: the A안 hint, in Appendix too
+  if (sv === 'scroll') showScrollHint(); else hideScrollHint();
 }
-const groupKind = g => g.classList.contains('is-media') ? 'media' : g.classList.contains('is-backdrop') ? 'backdrop' : 'header';
-// where a folded section shows: its line and the jump
-function secTarget(kind) {
-  if (kind === 'backdrop') {
-    const v = roleView(ROLE.rBackdrop);
-    return { text: v === 'search' ? '검색을 펼치면 보여요' : '메뉴를 펼치면 보여요', act: () => pressSv(v) };
-  }
-  if (kind === 'header') {
-    if (KEEP_SCROLLED.includes(state.desk) && overlaps()) return { text: '상품 상세 페이지에서 보여요', act: () => { switchPage('sub'); pressSv('default'); } };
-    return { text: '스크롤하면 보여요', act: () => pressSv('scroll') };
-  }
-  if (overlaps()) return { text: '맨 위에서 보여요', act: () => pressSv('default') };
-  const p = pageUsing(state.mediaSide) || pageUsing(state.mediaSide === 'dark' ? 'light' : 'dark');
-  if (!p) return { text: '겹쳐 쓰는 페이지가 없어요', act: null };
-  return { text: `${pageNames()[p]} 맨 위에서 보여요`, act: () => { switchPage(p); pressSv('default'); } };
-}
-// which header the live preview shows: 미디어 위 at the top of an overlapped page (menu · search closed), else 헤더.
-// Hover is left out (it would fold and unfold the panel while the pointer passes). Scrolling the preview folds 미디어 위 헤더.
-function appxShown() {
-  const s = new Set();
-  panes.forEach(p => {
-    if (p.node.hidden) return;
-    const hdr = p.node.querySelector('.hdr'), sc = p.node.querySelector('.scroller');
-    const top = sc.scrollTop <= 0 || KEEP_SCROLLED.includes(state.desk);
-    s.add(overlaps() && top && !hdr.matches('.is-open, .is-search, .is-menu, .is-sheet') ? 'media' : 'header');
-  });
-  return s;
-}
-function syncSections() {
-  const shown = isAppx() ? appxShown() : null;
-  itemsEl.querySelectorAll('.item-group').forEach(g => {
-    const go = g.querySelector(':scope > .sec-go');
-    const kind = groupKind(g);
-    if (!isAppx() || kind === 'backdrop') { g.classList.remove('is-collapsed'); g._go = null; go.hidden = true; return; } // the backdrop block folds with 헤더
-    const open = shown.has(kind); // only the header the preview shows; the others fold with a 보기
-    g.classList.toggle('is-collapsed', !open);
-    const t = open ? null : secTarget(kind);
-    go.hidden = !t; g._go = t && t.act;
-    if (t) { go.innerHTML = t.text + (t.act ? ' · <b>보기</b>' : ''); go.disabled = !t.act; }
-  });
-}
-// section titles · descs in Appendix
-function appxGroupText(g) {
-  const kind = groupKind(g), ov = DESKS[state.desk].overlap;
-  if (kind === 'media') return ['미디어 위 헤더', '페이지 최상단 이미지·영상 위에 헤더가 겹쳐 있을 때 쓰는 컬러예요. 미디어 밝기에 따라 어두운 · 밝은 컬러 중 하나가 적용돼요.'];
-  if (kind === 'header') return ['헤더', '헤더 바, 펼친 메뉴, 검색 화면에 적용돼요.' + (ov ? '\n겹친 헤더는 스크롤하거나 마우스를 올리면 이 컬러로 바뀌어요.' : '')];
-  return null;
-}
-// the toggle's names: 맨 위 (기본 on headers that never overlap) · 메뉴 · 검색 · 스크롤
-function syncSvLabels() {
-  document.querySelectorAll('#scrollSeg button[data-sv]').forEach(b => {
-    const sv = b.dataset.sv;
-    if (!b.dataset.label) b.dataset.label = b.textContent; // A안's own name
-    b.textContent = !isAppx() ? b.dataset.label : sv === 'default' ? (DESKS[state.desk].overlap ? '맨 위' : '기본') : b.dataset.label;
-  });
-}
-// one line under the 어두운 / 밝은 미디어 위 tabs: the page shown and this colour
-function syncMediaPage() {
-  const el = document.getElementById('mediaPage');
-  if (!el || !isAppx()) return;
-  const names = pageNames(), tab = state.mediaSide, cur = names[state.page] || state.page, use = mediaUse()[tab];
-  const curTone = overlaps() ? mediaTone() : null;
-  // no line about which page uses which tone; only 'no page uses it' (orange, at the bottom) and a page's own 헤더 표시 pick
-  const line = '';
-  const own = canOverlap() && state.overlap[state.page] && state.tone[state.page] !== 'auto'
-    ? `<span>${cur} 페이지는 직접 ‘${TAB_NAME[state.tone[state.page]]}’로 정해 뒀어요 · <button type="button" data-open-display>변경</button></span>` : '';
-  el.innerHTML = (line ? `<span>${line}</span>` : '') + own;
-  document.getElementById('mediaNone').textContent = curTone !== tab && !use.length ? '지금은 이 컬러를 쓰는 페이지가 없어요.' : '';
-}
-// Appendix: 메뉴 펼쳤을 때 뒤 화면 is a block inside 헤더 (under 로고 컬러), as in A안 — it folds with 헤더 and
-// never hides by state; out of 메뉴 · 검색 its 오버레이 just fades like the other items
-function syncAppxBackdrop() {
-  const bd = itemsEl.querySelector('.item-group.is-backdrop'), hd = itemsEl.querySelector('.item-group.is-header');
-  if (!bd || !hd) return;
-  const row = bd.querySelector('.citem[data-key="rBackdrop"]');
-  if (isAppx()) {
-    if (bd.parentElement !== hd) hd.appendChild(bd);
-    if (row) { const dev = row.querySelector('.dev'); dev.hidden = false; dev.textContent = 'PC'; }
-  } else if (bd.parentElement !== itemsEl) hd.after(bd);
-}
-// Appendix shows no 스크롤해 보세요 hint; the old one goes when a toggle is pressed
-function appxHintDone() { hideScrollHint(); }
 // the preview moved to the page that uses the colour being edited
 function pageMoveText(tone, p) { return `${tone === 'light' ? '밝은' : '어두운'} 미디어 위 컬러가 쓰이는 ${pageNames()[p]} 페이지로 이동했어요`; }
 let toastTimer = 0;
 function showToast(text) {
   // centred on the preview area, where the eye is
-  const t = document.getElementById('appxToast'), st = previews.getBoundingClientRect();
+  const t = document.getElementById('pageToast'), st = previews.getBoundingClientRect();
   t.textContent = text; t.style.left = (st.left + st.width / 2) + 'px'; t.style.top = (st.top + st.height / 2) + 'px';
   t.classList.add('is-on');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('is-on'), 2400);
@@ -4279,22 +4141,58 @@ document.getElementById('planSwitch').addEventListener('click', e => {
   if (!b) return;
   document.querySelectorAll('#planSwitch button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
   closePicker();
-  appx = b.dataset.plan === 'appx'; // Appendix runs on A안 (fixed) with its own additions
-  colorPlan = appx ? 'fixed' : b.dataset.plan;
-  document.body.classList.toggle('plan-appx', appx);
+  bpanel = b.dataset.plan === 'panel'; // B안 runs on A안 (fixed) with the toggle in the panel
+  colorPlan = bpanel ? 'fixed' : b.dataset.plan;
+  document.body.classList.toggle('plan-bpanel', bpanel);
+  placeSvSeg();
   hideScrollHint();
   syncColorTabs(true);
   document.body.classList.toggle('plan-fixed', colorPlan === 'fixed');
-  scrollSeg.hidden = colorPlan !== 'fixed' || appx;
+  scrollSeg.hidden = colorPlan !== 'fixed';
   syncScrollSeg();
   syncDim();
   if (colorPlan === 'fixed') fixedSv = 'default', setView('default'); // start from the top: the preview can't be scrolled by hand
   syncEditor();
 });
+/* ── B안 · 패널 토글: A안 with the state toggle on top of the 색상 panel, a line on the state, a tag on the preview ── */
+var bpanel = false; // var: syncScrollSeg reads it during start-up
+const SV_DESC = {
+  media: ['페이지 최상단', '사진·영상 위에 올라간 헤더 색'],
+  default: ['페이지 최상단', '헤더 색'],
+  menu: ['메뉴를 펼친 화면', '헤더 색 · 펼친 메뉴'],
+  search: ['검색창을 연 화면', '헤더 색 · 검색창'],
+  scroll: ['아래로 내린 화면', '헤더 색 (마우스를 올렸을 때도 같아요)'],
+};
+const SV_TAG = { default: '페이지 최상단', menu: '메뉴 펼친 화면', search: '검색창 연 화면', scroll: '아래로 내린 화면' };
+// the toggle lives in the panel in B안's 색상, in the toolbar otherwise
+function placeSvSeg() {
+  const seg = document.getElementById('scrollSeg'), top = document.getElementById('bpTop');
+  if (!seg || !top) return;
+  if (bpanel && document.body.dataset.depth === 'depthColor') { if (seg.parentElement !== top) top.prepend(seg); }
+  else if (seg.parentElement === top) document.getElementById('displayWrap').before(seg);
+}
+function syncBpanel() {
+  const on = bpanel && fixedOn(), sv = FIXED_SV.includes(state.view) ? state.view : 'default';
+  const media = on && sv === 'default' && fixedTab() === 'media';
+  const d = SV_DESC[media ? 'media' : sv], desc = document.getElementById('svDesc');
+  if (desc) desc.innerHTML = `${d[0]} · <b>${d[1]}</b>`;
+  const pane = document.querySelector('.frame:not(.m)')?.closest('.pane');
+  if (!pane) return;
+  let tag = pane.querySelector(':scope > .sv-tag');
+  if (!tag) tag = pane.appendChild(Object.assign(document.createElement('span'), { className: 'sv-tag' }));
+  tag.textContent = SV_TAG[sv];
+}
+// a press on the panel toggle: the state, and the panel back to the top
+function bpPress(sv) {
+  if (sv === state.view) return;
+  pressSv(sv);
+  const ed = document.querySelector('.editor'); ed.scrollTop = 0;
+}
 const scrollSeg = document.getElementById('scrollSeg');
 scrollSeg.addEventListener('click', e => {
   const b = e.target.closest('button[data-sv]');
   if (!b) return;
+  if (bpanel) { bpPress(b.dataset.sv); return; }
   pressSv(b.dataset.sv); // the pressed state is the new base: no going back
 });
 // A안 스크롤: the preview unlocks for scrolling by hand — a short hint, gone after a moment or on the first scroll
@@ -4315,7 +4213,6 @@ function showScrollHint() {
     const r = fr.getBoundingClientRect();
     h.style.left = (r.left + r.width / 2 - st.left) + 'px';
     h.style.top = (r.top + r.height / 2 - st.top) + 'px';
-    h.classList.remove('is-corner');
     h.classList.add('is-on');
   });
   hintTimer = setTimeout(hideScrollHint, 2200);
@@ -4324,7 +4221,7 @@ function hideScrollHint() { clearTimeout(hintTimer); scrollHints.forEach(h => h.
 previews.addEventListener('wheel', hideScrollHint, { passive: true });
 previews.addEventListener('touchstart', hideScrollHint, { passive: true });
 function syncScrollSeg() {
-  syncSvLabels();
+  syncBpanel();
   document.body.classList.toggle('fixed-open', fixedOn() && (state.view === 'menu' || state.view === 'search'));
   document.body.dataset.fixedSv = state.view;
   document.querySelectorAll('#scrollSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sv === ((FIXED_SV || []).includes(state.view) ? state.view : 'default'))));
@@ -4341,6 +4238,7 @@ function openDepth(id, title) {
   // B안: the toggle and the locked preview are 색상 only — entering or leaving it starts from 기본 at the top
   hideScrollHint();
   if (colorPlan === 'fixed') { fixedSv = 'default'; setView('default'); }
+  placeSvSeg();
   scheduleTags();
   if (title) document.getElementById('otherTitle').textContent = title;
   document.querySelector('.editor').scrollTop = 0;
@@ -4597,7 +4495,6 @@ function scheduleTags() {
   queueMicrotask(() => { tagRaf = 0; updateTags(); });
 }
 function updateTags() {
-  if (isAppx()) syncSections(); // the live preview moved (scroll · menu · search): fold the panel to match
   // a header that can't overlap is always 일반 헤더: no tags
   document.body.classList.toggle('no-ptags', !DESKS[state.desk].overlap);
   const want = panelTagState();
@@ -4700,7 +4597,10 @@ document.addEventListener('keydown', e => {
   histGo(k === 'y' || e.shiftKey ? 1 : -1);
 });
 // A안 (기본/스크롤, 'fixed') is the default plan: start in it like a click on its button
-document.querySelector('#planSwitch [data-plan="fixed"]').click();
+{
+  const want = new URLSearchParams(location.search).get('plan');
+  (document.querySelector(`#planSwitch [data-plan="${want}"]`) || document.querySelector('#planSwitch [data-plan="fixed"]')).click();
+}
 hist = { list: [snap()], i: 0, timer: null, restoring: false, desk: state.desk, set: state.set };
 syncHistBtns();
 </script>
