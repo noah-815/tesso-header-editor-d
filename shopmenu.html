@@ -626,6 +626,8 @@
   body:not([data-depth="depthColor"]) :is(.ptag-row, .ptag-ov), body.no-ptags :is(.ptag-row, .ptag-ov) { display: none; }
   /* B안: the 기본 ~ 스크롤 toggle already says which state is shown — no state tags above the frames, no overlay tag */
   body.plan-fixed :is(.ptag-row, .ptag-ov) { display: none; }
+  /* B안 · 탭: no 메뉴 펼쳤을 때 뒤 화면 tag over the preview */
+  .ptag-ov { display: none !important; }
   @media (prefers-reduced-motion: reduce) { .ptag, .ptag-ov { transition: none; } .ptag.is-new { animation: none; } }
   .pane-label {
     display: flex; align-items: center; justify-content: flex-end; gap: 8px;
@@ -772,10 +774,12 @@
   body.plan-bpanel #depthColor .bp-top { display: block; position: sticky; top: 56px; z-index: 5; padding: 0 20px 12px; background: var(--ui-panel); }
   /* segmentedControl (Figma 4628:290353): base-02 track, 3px inset, items fill; selected white + shadow_03, semibold primary */
   .bp-top #scrollSeg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; padding: 3px; border-radius: 8px; background: #f6f7f9; }
-  .bp-top #scrollSeg > button { width: auto; height: 32px; padding: 6px 12px; border-radius: 6px; font: 400 14px/20px Pretendard, sans-serif; color: #667080; }
+  /* 36 tall and 12/18 text, like the 어두운 · 밝은 미디어 위 tabs */
+  .bp-top #scrollSeg > button { width: auto; height: 30px; padding: 6px 8px; border-radius: 6px; font: 400 12px/18px Pretendard, sans-serif; color: #667080; }
   .bp-top #scrollSeg > button:hover { color: #000; }
   .bp-top #scrollSeg > button[aria-pressed="true"] { font-weight: 600; color: #000; background: #fff; box-shadow: 0 1px 1px rgba(65,78,97,.08), 0 2px 8px rgba(65,78,97,.16); }
-  .sv-desc { margin: 8px 2px 0; font: 400 11px/15px Pretendard, sans-serif; color: #667080; }
+  .sv-desc { display: none; } /* the line under the toggle is not shown (kept in code) */
+  .sv-desc-off { margin: 8px 2px 0; font: 400 11px/15px Pretendard, sans-serif; color: #667080; }
   .sv-desc b { font-weight: 400; color: var(--ui-text); }
   body.plan-bpanel[data-depth="depthColor"] .sv-tag { display: block; position: absolute; left: 0; top: calc(100% + 10px); z-index: 5; padding: 4px 9px; border-radius: 999px;
     background: rgba(17,20,26,.72); color: #fff; font: 500 11px/14px Pretendard, sans-serif; white-space: nowrap; pointer-events: none; }
@@ -1880,9 +1884,9 @@
   <span class="divider" aria-hidden="true"></span>
   <button type="button" class="text-btn" id="openDesigns" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M13.0563 13.5394C12.9787 13.2496 13.2936 12.9934 13.5828 13.1113L18.2476 15.0164C18.5288 15.1312 18.4904 15.5216 18.1898 15.6024L16.0365 16.1794C15.9595 16.2 15.8876 16.2363 15.8265 16.286C15.7653 16.3357 15.7158 16.3975 15.6825 16.4666L14.8971 18.0926C14.7639 18.3686 14.3438 18.3442 14.2664 18.056L13.0563 13.5394ZM17.5868 3.34001C18.0069 3.38278 18.3346 3.73787 18.3346 4.16927V14.2547L17.0016 13.7111V11.4748H3.00098V15.3363H12.7406L13.0978 16.6693H2.5013C2.04107 16.6693 1.66797 16.2962 1.66797 15.8359V4.16927C1.66797 3.70903 2.04106 3.33594 2.5013 3.33594H17.5013L17.5868 3.34001ZM3.00098 10.1418H17.0016V4.66895H3.00098V10.1418ZM6.37744 5.54867C6.74563 5.54867 7.04395 5.84698 7.04395 6.21517C7.04373 6.58317 6.7455 6.88167 6.37744 6.88167H4.52848C4.16043 6.88167 3.8622 6.58317 3.86198 6.21517C3.86198 5.84698 4.16029 5.54867 4.52848 5.54867H6.37744Z"/></svg>다른 헤더 디자인 보기</button>
   <div class="version-switch" id="planSwitch" role="group" aria-label="프로토타입: 컬러 화면 안">
-    <button type="button" data-plan="panel" aria-pressed="true" title="B안 + 상태 토글을 색상 패널 맨 위에 둬요">A안 · 패널 토글</button>
-    <button type="button" data-plan="fixed" aria-pressed="false" title="프리뷰 스크롤 없이 기본 · 스크롤 상태를 토글로 봐요">B안 · 토글</button>
-    <button type="button" data-plan="tabs" aria-pressed="false" title="일반 헤더 · 미디어 위 헤더를 탭으로 나눠요">C안 · 탭</button>
+    <button type="button" data-plan="panel" aria-pressed="true" title="A-2안 + 상태 토글을 색상 패널 맨 위에 둬요">A-1안 · 패널 토글</button>
+    <button type="button" data-plan="fixed" aria-pressed="false" title="프리뷰 스크롤 없이 기본 · 스크롤 상태를 토글로 봐요">A-2안 · 토글</button>
+    <button type="button" data-plan="tabs" aria-pressed="false" title="일반 헤더 · 미디어 위 헤더를 탭으로 나눠요">B안 · 탭</button>
   </div>
   <!-- prototype case: whether a page shows the header over light media (Shop's 헤더 표시 · 겹침) -->
   <div class="version-switch case-switch" id="mediaCase" role="group" aria-label="프로토타입: 미디어 케이스">
@@ -4157,7 +4161,7 @@ document.getElementById('planSwitch').addEventListener('click', e => {
 /* ── B안 · 패널 토글: A안 with the state toggle on top of the 색상 panel, a line on the state, a tag on the preview ── */
 var bpanel = false; // var: syncScrollSeg reads it during start-up
 const SV_DESC = {
-  media: ['페이지 최상단', '사진·영상 위에 올라간 헤더 색'],
+  media: ['페이지 최상단', '이미지·영상 위에 겹쳐진 헤더 색'],
   default: ['페이지 최상단', '헤더 색'],
   menu: ['메뉴를 펼친 화면', '헤더 색 · 펼친 메뉴'],
   search: ['검색창을 연 화면', '헤더 색 · 검색창'],
@@ -4597,6 +4601,9 @@ document.addEventListener('keydown', e => {
   histGo(k === 'y' || e.shiftKey ? 1 : -1);
 });
 // A안 (기본/스크롤, 'fixed') is the default plan: start in it like a click on its button
+// the demo opens on Set 05 / 06 + B (as if picked in 다른 헤더 디자인 보기)
+state.desk = '05'; state.set = 'B'; resetColors(); syncEditor(); syncDisplay(); renderAll();
+pendingSet = pairKey();
 {
   const want = new URLSearchParams(location.search).get('plan');
   (document.querySelector(`#planSwitch [data-plan="${want}"]`) || document.querySelector('#planSwitch [data-plan="panel"]')).click(); // A안 · 패널 토글 first
