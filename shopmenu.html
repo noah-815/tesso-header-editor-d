@@ -390,6 +390,8 @@
   body.plan-fixed.fixed-open[data-depth="depthColor"] .frame { pointer-events: none; }
   /* …except the search field in 검색: the keyword can be cleared and typed */
   body.plan-fixed.fixed-open[data-fixed-sv="search"] .frame .sf { pointer-events: auto; }
+  /* …and in 메뉴, the controls that move between depth 1 and 2 (none of them closes the menu) */
+  body.plan-fixed.fixed-open[data-fixed-sv="menu"] .frame :is([data-to2], [data-to1], [data-hback], [data-acc-toggle], [data-dwb-to2], [data-dwb-to1], [data-dw-toggle], .mg-1 > a) { pointer-events: auto; cursor: pointer; }
   /* B안: the 기본 ~ 스크롤 toggle only in the 색상 depth */
   body:not([data-depth="depthColor"]) #scrollSeg { display: none; }
   .stage-tools > .display-wrap { justify-self: end; grid-column: 3; }
