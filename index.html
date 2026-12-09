@@ -3276,12 +3276,14 @@ function setPageAll() { panes.forEach(p => { p.setPage(); p.setView(state.view);
 function setView(view, opts) {
   const needPage = opts && opts.tone && DESKS[state.desk].overlap && (!canOverlap() || (opts.tone !== 'any' && mediaTone() !== opts.tone));
   // A안: only to a page that really draws this tone (헤더 표시 as it is); with none, the preview stays and the colour is still edited
-  const usePage = needPage && fixedOn() ? pageUsing(opts.tone === 'any' ? 'dark' : opts.tone) : null;
-  if (needPage && (!fixedOn() || usePage)) {
+  // B안 · 탭 too, in the 색상 depth
+  const pageRule = fixedOn() || (colorPlan === 'tabs' && document.body.dataset.depth === 'depthColor');
+  const usePage = needPage && pageRule ? pageUsing(opts.tone === 'any' ? 'dark' : opts.tone) : null;
+  if (needPage && (!pageRule || usePage)) {
     const tone = opts.tone === 'any' ? 'dark' : opts.tone, from = state.page;
     state.page = usePage || 'home-' + tone;
     // A안: say why the preview moved to another page
-    if (fixedOn() && state.page !== from) showToast(pageMoveText(tone, state.page));
+    if (pageRule && state.page !== from) showToast(pageMoveText(tone, state.page));
     if (!usePage && mediaTone() !== tone) state.tone[state.page] = 'auto';
     document.getElementById('page').value = state.page;
     panes.forEach(p => p.setPage());
