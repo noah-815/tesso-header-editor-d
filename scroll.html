@@ -810,6 +810,14 @@
     display: flex; flex-direction: column; align-items: flex-start;
     opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s linear .2s, background-color .2s ease;
   }
+  /* an open menu · search reads as one surface with the bar: the bar's blur moves to a layer (a blur on the bar itself would cut
+     off the blur of the menu inside it), and the menu · search panels get the same blur */
+  .frame:not([data-desk="04"]):not([data-desk="10"]):not([data-desk="14"]) .hdr:is(.is-open, .is-menu) .hdr-bar { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .frame:not([data-desk="04"]):not([data-desk="10"]):not([data-desk="14"]) .hdr:is(.is-open, .is-menu) .hdr-bar::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    -webkit-backdrop-filter: blur(var(--header-blur, 0px)); backdrop-filter: blur(var(--header-blur, 0px));
+  }
+  .frame:not([data-desk="04"]):not([data-desk="10"]):not([data-desk="14"]) .hdr :is(.dd, .d-search, .m-panel) { -webkit-backdrop-filter: blur(var(--header-blur, 0px)); backdrop-filter: blur(var(--header-blur, 0px)); }
   .dd a { padding: 6px 16px 6px 8px; color: inherit; text-decoration: none; text-transform: capitalize; }
   .dd a:hover, .dd.show-hover a:nth-child(4) { color: var(--header-menu-nav-hover); }
   .hdr.is-open .dd { opacity: 1; visibility: visible; transition: opacity .2s ease, visibility 0s, background-color .2s ease; }
@@ -2958,6 +2966,15 @@ function createDesktop() {
     local.leaving = state.desk === '14' && wasOut && !local.open && !local.search;
     if (local.leaving) leaveTimer = setTimeout(() => { local.leaving = false; render(); }, 400);
   }
+  const dimEl = frame.querySelector('.dim'), vpEl = frame.querySelector('.viewport');
+  function holeDim() {
+    const panel = !frame.classList.contains('is-dimmed') ? null : local.search ? hdr.querySelector('.d-search') : local.open ? shop.querySelector('.dd') : null;
+    if (!panel || !dimEl) { if (dimEl) dimEl.style.clipPath = ''; return; }
+    const k = +vpEl.dataset.scale || 1, d = dimEl.getBoundingClientRect(), r = panel.getBoundingClientRect();
+    if (!d.width || !r.width) { dimEl.style.clipPath = ''; return; } // dim or panel not laid out (drawer layouts)
+    const W = d.width / k, H = d.height / k, x = (r.left - d.left) / k, y = (r.top - d.top) / k, w = r.width / k, h = r.height / k;
+    dimEl.style.clipPath = `path(evenodd, "M0 0H${W}V${H}H0Z M${x} ${y}h${w}v${h}h${-w}Z")`;
+  }
   function render() {
     p.paint();
     hdr.classList.toggle('is-open', local.open && !local.search);
@@ -2978,6 +2995,8 @@ function createDesktop() {
     });
     // Set 05 / 06 also dims the page under its search panel
     frame.classList.toggle('is-dimmed', (local.open && !local.search && !['02', '03', '10'].includes(state.desk)) || (local.search && !['01', '02'].includes(state.desk)));
+    // the dim leaves a hole under the open menu · search panel: a see-through panel then shows the same page as the bar above it
+    holeDim();
     // Set 11 · 12 · 13's drawers open over the header, which stays as it was under the dim
     const drawn = drawerDesk() || ['04', '10'].includes(state.desk) ? false : local.open || local.search || local.leaving;
     // Set 14 over the media: header and sheet are one piece, also while it closes (400ms)
