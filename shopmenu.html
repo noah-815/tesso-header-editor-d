@@ -752,12 +752,12 @@
     font: 400 12px/1.55 Pretendard, sans-serif;
   }
   .ctip[hidden] { display: none; }
-  /* A안: usage of the picked media tone (mediaUse), a line under its colours; nothing is locked */
+  /* A안 · B안: usage of the picked media tone (mediaUse), a line under its colours; nothing is locked (A안 also fades the rows) */
   .media-use { display: none; }
-  body.plan-fixed .media-use:not([hidden]) { display: block; margin: 4px 2px 6px; font: 400 11px/14px Pretendard, sans-serif; color: rgba(255,255,255,.72); }
-  body.plan-fixed .media-surface[data-tone="light"] .media-use { color: #414e61; }
-  body.plan-fixed .media-use.is-unused { color: #fbbf24; }
-  body.plan-fixed .media-surface[data-tone="light"] .media-use.is-unused { color: #b45309; }
+  body:is(.plan-fixed, :not(.plan-fixed)) .media-use:not([hidden]) { display: block; margin: 4px 2px 6px; font: 400 11px/14px Pretendard, sans-serif; color: rgba(255,255,255,.72); }
+  body:is(.plan-fixed, :not(.plan-fixed)) .media-surface[data-tone="light"] .media-use { color: #414e61; }
+  body:is(.plan-fixed, :not(.plan-fixed)) .media-use.is-unused { color: #fbbf24; }
+  body:is(.plan-fixed, :not(.plan-fixed)) .media-surface[data-tone="light"] .media-use.is-unused { color: #b45309; }
   body.plan-fixed .media-surface.is-unused .citem { opacity: .55; }
   .media-seg button.has-warn::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 5px; border-radius: 50%; background: #f59e0b; vertical-align: 2px; }
   .media-surface[data-tone="dark"] .warn { background: rgba(251,146,60,.18); color: #fdba74; }
