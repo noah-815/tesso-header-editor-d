@@ -533,6 +533,12 @@
   .um-dd span { flex: 1; min-width: 0; }
   .hl-layer.is-fading { opacity: 0; transition: opacity .3s ease; }
   .um-dd.no-vis { padding-left: 13px; }
+  /* 스크롤 panel — Figma 4412:345838: caption 12/18 tertiary, 16 gap, 34px dropdown (r6, 9/9/9/12), black label */
+  #depthScroll .depth-head { gap: 2px; } /* back button has its own padding: title lands 8px after the 18px icon */
+  #depthScroll .depth-head h2 { font: 600 14px/20px Pretendard, sans-serif; }
+  #depthScroll .um-body { gap: 16px; padding-top: 16px; }
+  #depthScroll .um-desc { font: 400 12px/18px Pretendard, sans-serif; color: #414e61; }
+  #depthScroll .um-dd { height: 34px; padding: 9px 9px 9px 12px; border-radius: 6px; color: #000; }
   .version-switch[hidden] { display: none; }
   #viewSeg[hidden] { display: none; }
   /* 스크롤 A안 (드롭다운) / B안 (섬네일 + 옵션명): the top-bar switch picks which one the 스크롤 screen shows */
@@ -1947,7 +1953,7 @@
   <div class="depth is-hidden" id="depthScroll">
     <div class="depth-head"><button type="button" class="back-btn" data-back aria-label="뒤로"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M9.80667 4.47333C10.0667 4.73333 10.0667 5.15333 9.80667 5.41333L7.22 8L9.80667 10.5867C10.0667 10.8467 10.0667 11.2667 9.80667 11.5267C9.54667 11.7867 9.12667 11.7867 8.86667 11.5267L5.80667 8.46667C5.54667 8.20667 5.54667 7.78667 5.80667 7.52667L8.86667 4.46667C9.12 4.21333 9.54667 4.21333 9.80667 4.47333Z"/></svg></button><h2>스크롤</h2></div>
     <div class="um-body">
-      <p class="um-desc">스크롤 시 헤더 노출 방식을 설정하세요</p>
+      <p class="um-desc">스크롤할 때 헤더가 어떻게 보일지 선택하세요.</p>
       <div class="um-wrap">
         <button type="button" class="um-dd no-vis" id="scDd" aria-haspopup="listbox" aria-expanded="false"><span></span><img class="chev" src="assets/umenu/chevron-down.svg" alt=""></button>
         <ul class="um-menu" id="scMenu" role="listbox" aria-label="스크롤 시 헤더 노출 방식" hidden></ul>
