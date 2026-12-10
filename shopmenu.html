@@ -1897,6 +1897,11 @@
     <button type="button" data-plan="fixed" aria-pressed="false" title="프리뷰 스크롤 없이 기본 · 스크롤 상태를 토글로 봐요">A-2안 · 토글</button>
     <button type="button" data-plan="tabs" aria-pressed="false" title="일반 헤더 · 미디어 위 헤더를 탭으로 나눠요">B안 · 탭</button>
   </div>
+  <!-- 기본 메뉴 표기 안: 제안안 = 바뀐 메뉴 하이라이트 + 메뉴 화면 펼침 / Appendix = 표기만 바뀜 -->
+  <div class="version-switch" id="umPlanSwitch" role="group" aria-label="프로토타입: 기본 메뉴 표기 안">
+    <button type="button" data-umplan="main" aria-pressed="true" title="바뀐 메뉴를 하이라이트하고, 메뉴 안에도 있으면 메뉴 화면을 펼쳐요">제안안</button>
+    <button type="button" data-umplan="appendix" aria-pressed="false" title="하이라이트 · 화면 펼침 없이 표기만 바뀌어요">Appendix</button>
+  </div>
   <!-- prototype case: whether a page shows the header over light media (Shop's 헤더 표시 · 겹침) -->
   <div class="version-switch case-switch" id="mediaCase" role="group" aria-label="프로토타입: 미디어 케이스" hidden> <!-- 미디어 케이스 토글 숨김 -->
     <button type="button" data-case="both" aria-pressed="true" title="Main(어두운 미디어) · Shop(밝은 미디어) 모두 헤더가 겹쳐요">어두운 + 밝은 미디어</button>
@@ -4371,7 +4376,7 @@ umMenu.addEventListener('click', e => {
   if (!li) return;
   const was = umenu;
   umenu = li.dataset.v; setUmMenu(false); applyUmenu(); umDd.focus();
-  if (umenu === was) return;
+  if (umenu === was || umPlan === 'appendix') return; // Appendix: 하이라이트 · 메뉴 펼침 없이 표기만
   // the labels whose text changes get the swatch highlight
   const changed = [...previews.querySelectorAll('[data-ut]')].filter(el => utShows(el, was) !== utShows(el, umenu));
   const target = list => list.filter(utOnScreen).map(el => ({ el, frame: el.closest('.frame') }));
@@ -4396,6 +4401,14 @@ function utShows(el, mode) {
 document.addEventListener('pointerdown', e => { if (!umMenu.hidden && !e.target.closest('.um-wrap')) setUmMenu(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !umMenu.hidden) { setUmMenu(false); umDd.focus(); } });
 applyUmenu();
+var umPlan = 'main';
+document.getElementById('umPlanSwitch').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  umPlan = b.dataset.umplan;
+  document.querySelectorAll('#umPlanSwitch button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  setUmMenu(false); clearTimeout(utFlashTimer); if (hl && hl.key === 'umenu') hlHide();
+});
 
 /* ── 스크롤 depth (Figma 4412:345859): 스크롤 시 헤더 노출 방식 ── */
 var scrollMode = 'reveal'; // 'reveal' 내릴 때 숨기고, 올릴 때 보이기 | 'fixed' 항상 보이기 (상단 고정)
