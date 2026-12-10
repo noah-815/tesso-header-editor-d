@@ -1966,7 +1966,7 @@
         </button>
         <button type="button" class="sc-card" role="radio" data-v="fixed" aria-checked="false">
           <span class="sc-thumb is-fixed" aria-hidden="true"><span class="sc-screen"><span class="sc-page"><span class="sc-hero"></span><i class="sc-title"></i><span class="sc-grid"><b></b><b></b><b></b><b></b></span><span class="sc-grid t"><i></i><i></i><i></i><i></i></span><i class="sc-banner"></i></span><span class="sc-hdr"><b class="logo"></b><b class="nav"><i></i><i></i><i></i><i></i></b><b class="dots"><i></i><i></i><i></i></b></span></span></span>
-          <span class="sc-name">항상 보이기 (상단 고정)</span>
+          <span class="sc-name">항상 보이기</span>
         </button>
       </div>
     </div>
@@ -4179,7 +4179,7 @@ applyUmenu();
 /* ── 스크롤 depth (Figma 4412:345859): 스크롤 시 헤더 노출 방식 ── */
 var scrollMode = 'reveal'; // 'reveal' 내릴 때 숨기고, 올릴 때 보이기 | 'fixed' 항상 보이기 (상단 고정)
 var scrollDemoOn = false; // the option-change demo scrolls like a user, so the real hide / show logic runs
-const SCROLL_MODES = [['reveal', '내릴 때 숨기고, 올릴 때 보이기'], ['fixed', '항상 보이기 (상단 고정)']];
+const SCROLL_MODES = [['reveal', '내릴 때 숨기고, 올릴 때 보이기'], ['fixed', '항상 보이기']];
 const scDd = document.getElementById('scDd'), scMenu = document.getElementById('scMenu');
 function setScMenu(open) {
   scMenu.hidden = !open; scDd.setAttribute('aria-expanded', String(open));
