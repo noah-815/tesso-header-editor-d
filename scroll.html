@@ -586,7 +586,7 @@
   @media (prefers-reduced-motion: reduce) { .sc-card .sc-page, .sc-card .sc-hdr { animation: none !important; } }
   /* B안 섬네일 헤더: 숨기기는 점선 · 반투명, 항상 보이기는 실선 — 정지 상태에서도 구분. radius = 화면 상단 radius (모서리 잘림 방지) */
   body[data-scroll-ui="B"] .sc-hdr { box-sizing: border-box; border-radius: 6px 6px 0 0; }
-  body[data-scroll-ui="B"] .is-reveal .sc-hdr { border: 1px dashed #8b929c; background: rgba(255,255,255,.55); }
+  body[data-scroll-ui="B"] .is-reveal .sc-hdr { border: 1px dashed #8b929c; background: #fff; } /* 올릴 때 다시 나온 헤더: 흰 배경으로 채움 */
   body[data-scroll-ui="B"] .is-fixed .sc-hdr { border: 1px solid #667080; } /* 스크롤 dropdown: no leading icon */
   .um-dd img, .um-menu img.vis { width: 18px; height: 18px; flex: none; display: block; }
   .um-dd img.chev { width: 16px; height: 16px; }
