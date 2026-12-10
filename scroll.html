@@ -583,7 +583,11 @@
   .sc-card:is(:hover, :focus-visible) .is-reveal .sc-hdr { animation: scHdr 2.6s ease-in-out infinite; }
   @keyframes scPage { 0%, 8% { transform: translateY(0); } 32%, 48% { transform: translateY(-90px); } 62%, 80% { transform: translateY(-60px); } 100% { transform: translateY(0); } }
   @keyframes scHdr { 0%, 14% { transform: translateY(0); } 28%, 48% { transform: translateY(-100%); } 58%, 100% { transform: translateY(0); } }
-  @media (prefers-reduced-motion: reduce) { .sc-card .sc-page, .sc-card .sc-hdr { animation: none !important; } } /* 스크롤 dropdown: no leading icon */
+  @media (prefers-reduced-motion: reduce) { .sc-card .sc-page, .sc-card .sc-hdr { animation: none !important; } }
+  /* B안 섬네일 헤더: 숨기기는 점선 · 반투명, 항상 보이기는 실선 — 정지 상태에서도 구분. radius = 화면 상단 radius (모서리 잘림 방지) */
+  body[data-scroll-ui="B"] .sc-hdr { box-sizing: border-box; border-radius: 6px 6px 0 0; }
+  body[data-scroll-ui="B"] .is-reveal .sc-hdr { border: 1px dashed #8b929c; background: rgba(255,255,255,.55); }
+  body[data-scroll-ui="B"] .is-fixed .sc-hdr { border: 1px solid #667080; } /* 스크롤 dropdown: no leading icon */
   .um-dd img, .um-menu img.vis { width: 18px; height: 18px; flex: none; display: block; }
   .um-dd img.chev { width: 16px; height: 16px; }
   .um-menu { position: absolute; z-index: 31; top: calc(100% + 4px); left: 0; right: 0; margin: 0; padding: 11px 0; list-style: none; background: #fff; border: 1px solid rgba(51,62,76,.1); border-radius: 8px; box-shadow: 0 0 1px rgba(65,78,97,.08), 0 16px 64px rgba(65,78,97,.16); }
