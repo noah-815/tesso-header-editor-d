@@ -74,6 +74,7 @@
   .btn.primary { background: #000; color: #fff; border: 1px solid #000; }
   .btn:disabled { opacity: .35; cursor: not-allowed; }
   .history { display: flex; gap: 4px; margin-right: 4px; }
+  .history[hidden] { display: none; }
   .icon-btn {
     width: 40px; height: 40px; display: grid; place-items: center; padding: 0;
     border: 0; border-radius: 4px; background: transparent; color: #000; cursor: pointer;
@@ -1879,7 +1880,7 @@
     <button type="button" data-plan="list" aria-pressed="false" title="한 목록에 헤더 겹침 · 헤더 컬러를 함께 보여줘요">C안 · 목록</button>
   </div>
   <div class="actions">
-    <div class="history" role="group" aria-label="실행 기록">
+    <div class="history" role="group" aria-label="실행 기록" hidden> <!-- 스크롤 데모: 실행 취소 · 다시 실행 숨김 -->
       <button type="button" class="icon-btn" id="undoBtn" aria-label="실행 취소" title="실행 취소 (⌘Z)" disabled><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4.5 4 8l3.5 3.5"/><path d="M4 8h7.5a4.5 4.5 0 0 1 0 9H9"/></svg></button>
       <button type="button" class="icon-btn" id="redoBtn" aria-label="다시 실행" title="다시 실행 (⇧⌘Z)" disabled><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4.5 16 8l-3.5 3.5"/><path d="M16 8H8.5a4.5 4.5 0 0 0 0 9H11"/></svg></button>
     </div>
@@ -4427,6 +4428,7 @@ function histGo(step) {
 undoBtn.addEventListener('click', () => histGo(-1));
 redoBtn.addEventListener('click', () => histGo(1));
 document.addEventListener('keydown', e => {
+  if (document.querySelector('.topbar .history[hidden]')) return; // 스크롤 데모: no undo / redo
   if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
   const k = e.key.toLowerCase();
   if (k !== 'z' && k !== 'y') return;
