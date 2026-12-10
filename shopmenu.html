@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Header Editor D · 상점 메뉴 표기</title>
+<title>Header Editor D · 기본 메뉴 표기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -68,6 +68,7 @@
   .case-switch[hidden] { display: none; }
   .case-switch button[aria-pressed="true"] { background: #fff; color: #000; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
   .version-switch button:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 1px; }
+  .version-switch[hidden], .history[hidden] { display: none !important; }
   .topbar .actions { margin-left: auto; display: flex; gap: 12px; padding-right: 2px; }
   .btn {
     width: 90px; height: 40px; border-radius: 4px; cursor: pointer;
@@ -554,6 +555,14 @@
   .um-dd img.chev { width: 16px; height: 16px; }
   .um-menu { position: absolute; z-index: 31; top: calc(100% + 4px); left: 0; right: 0; margin: 0; padding: 11px 0; list-style: none; background: #fff; border: 1px solid rgba(51,62,76,.1); border-radius: 8px; box-shadow: 0 0 1px rgba(65,78,97,.08), 0 16px 64px rgba(65,78,97,.16); }
   .um-menu[hidden] { display: none; }
+  /* 기본 메뉴 표기 panel — Figma 4412:394085: title 14/20 SemiBold, caption 12/18 tertiary, 16 gap, 34px dropdown (r6, p9, 16px icon, black label) */
+  body[data-depth="depthUmenu"] #displayWrap { display: none !important; } /* 기본 메뉴 표기 화면: 헤더 표시 옵션은 빼둔다 */
+  #depthUmenu .depth-head { gap: 2px; }
+  #depthUmenu .depth-head h2 { font: 600 14px/20px Pretendard, sans-serif; }
+  #depthUmenu .um-body { gap: 16px; padding-top: 16px; }
+  #depthUmenu .um-desc { font: 400 12px/18px Pretendard, sans-serif; color: #414e61; }
+  #depthUmenu .um-dd { height: 34px; padding: 9px; border-radius: 6px; color: #000; }
+  #depthUmenu .um-dd img.vis { width: 16px; height: 16px; }
   .um-menu li { display: flex; align-items: center; gap: 8px; height: 38px; padding: 10px 12px; font: 400 12px/18px Pretendard, sans-serif; color: #000; cursor: pointer; }
   .um-menu li:hover, .um-menu li.is-active { background: rgba(24,29,37,.04); }
   .um-menu li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1883,18 +1892,18 @@
   <h1>헤더 편집</h1>
   <span class="divider" aria-hidden="true"></span>
   <button type="button" class="text-btn" id="openDesigns" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M13.0563 13.5394C12.9787 13.2496 13.2936 12.9934 13.5828 13.1113L18.2476 15.0164C18.5288 15.1312 18.4904 15.5216 18.1898 15.6024L16.0365 16.1794C15.9595 16.2 15.8876 16.2363 15.8265 16.286C15.7653 16.3357 15.7158 16.3975 15.6825 16.4666L14.8971 18.0926C14.7639 18.3686 14.3438 18.3442 14.2664 18.056L13.0563 13.5394ZM17.5868 3.34001C18.0069 3.38278 18.3346 3.73787 18.3346 4.16927V14.2547L17.0016 13.7111V11.4748H3.00098V15.3363H12.7406L13.0978 16.6693H2.5013C2.04107 16.6693 1.66797 16.2962 1.66797 15.8359V4.16927C1.66797 3.70903 2.04106 3.33594 2.5013 3.33594H17.5013L17.5868 3.34001ZM3.00098 10.1418H17.0016V4.66895H3.00098V10.1418ZM6.37744 5.54867C6.74563 5.54867 7.04395 5.84698 7.04395 6.21517C7.04373 6.58317 6.7455 6.88167 6.37744 6.88167H4.52848C4.16043 6.88167 3.8622 6.58317 3.86198 6.21517C3.86198 5.84698 4.16029 5.54867 4.52848 5.54867H6.37744Z"/></svg>다른 헤더 디자인 보기</button>
-  <div class="version-switch" id="planSwitch" role="group" aria-label="프로토타입: 컬러 화면 안">
+  <div class="version-switch" id="planSwitch" role="group" aria-label="프로토타입: 컬러 화면 안" hidden> <!-- 기본 메뉴 표기 데모: 컬러 안 토글 숨김 -->
     <button type="button" data-plan="panel" aria-pressed="true" title="A-2안 + 상태 토글을 색상 패널 맨 위에 둬요">A-1안 · 패널 토글</button>
     <button type="button" data-plan="fixed" aria-pressed="false" title="프리뷰 스크롤 없이 기본 · 스크롤 상태를 토글로 봐요">A-2안 · 토글</button>
     <button type="button" data-plan="tabs" aria-pressed="false" title="일반 헤더 · 미디어 위 헤더를 탭으로 나눠요">B안 · 탭</button>
   </div>
   <!-- prototype case: whether a page shows the header over light media (Shop's 헤더 표시 · 겹침) -->
-  <div class="version-switch case-switch" id="mediaCase" role="group" aria-label="프로토타입: 미디어 케이스">
+  <div class="version-switch case-switch" id="mediaCase" role="group" aria-label="프로토타입: 미디어 케이스" hidden> <!-- 미디어 케이스 토글 숨김 -->
     <button type="button" data-case="both" aria-pressed="true" title="Main(어두운 미디어) · Shop(밝은 미디어) 모두 헤더가 겹쳐요">어두운 + 밝은 미디어</button>
     <button type="button" data-case="dark" aria-pressed="false" title="Shop은 헤더를 겹치지 않아 밝은 미디어 위 컬러를 쓰지 않아요">어두운 미디어만</button>
   </div>
   <div class="actions">
-    <div class="history" role="group" aria-label="실행 기록">
+    <div class="history" role="group" aria-label="실행 기록" hidden> <!-- 기본 메뉴 표기 데모: 실행 취소 · 다시 실행 숨김 -->
       <button type="button" class="icon-btn" id="undoBtn" aria-label="실행 취소" title="실행 취소 (⌘Z)" disabled><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4.5 4 8l3.5 3.5"/><path d="M4 8h7.5a4.5 4.5 0 0 1 0 9H9"/></svg></button>
       <button type="button" class="icon-btn" id="redoBtn" aria-label="다시 실행" title="다시 실행 (⇧⌘Z)" disabled><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4.5 16 8l-3.5 3.5"/><path d="M16 8H8.5a4.5 4.5 0 0 0 0 9H11"/></svg></button>
     </div>
@@ -1938,7 +1947,7 @@
       <li><button type="button" class="menu-item" data-depth="color"><i class="ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 4.66667C8.36667 4.66667 8.66667 4.96667 8.66667 5.33333V8C8.66667 8.36667 8.36667 8.66667 8 8.66667C7.63333 8.66667 7.33333 8.36667 7.33333 8V5.33333C7.33333 4.96667 7.63333 4.66667 8 4.66667ZM7.99333 1.33333C4.31333 1.33333 1.33333 4.32 1.33333 8C1.33333 11.68 4.31333 14.6667 7.99333 14.6667C11.68 14.6667 14.6667 11.68 14.6667 8C14.6667 4.32 11.68 1.33333 7.99333 1.33333ZM8 13.3333C5.05333 13.3333 2.66667 10.9467 2.66667 8C2.66667 5.05333 5.05333 2.66667 8 2.66667C10.9467 2.66667 13.3333 5.05333 13.3333 8C13.3333 10.9467 10.9467 13.3333 8 13.3333ZM8.66667 11.3333H7.33333V10H8.66667V11.3333Z"/></svg></i><span>색상</span><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M6.19333 4.47333C5.93333 4.73333 5.93333 5.15333 6.19333 5.41333L8.78 8L6.19333 10.5867C5.93333 10.8467 5.93333 11.2667 6.19333 11.5267C6.45333 11.7867 6.87333 11.7867 7.13333 11.5267L10.1933 8.46667C10.4533 8.20667 10.4533 7.78667 10.1933 7.52667L7.13333 4.46667C6.88 4.21333 6.45333 4.21333 6.19333 4.47333Z"/></svg></button></li>
       <li><button type="button" class="menu-item" data-depth="size"><i class="ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 4.66667C8.36667 4.66667 8.66667 4.96667 8.66667 5.33333V8C8.66667 8.36667 8.36667 8.66667 8 8.66667C7.63333 8.66667 7.33333 8.36667 7.33333 8V5.33333C7.33333 4.96667 7.63333 4.66667 8 4.66667ZM7.99333 1.33333C4.31333 1.33333 1.33333 4.32 1.33333 8C1.33333 11.68 4.31333 14.6667 7.99333 14.6667C11.68 14.6667 14.6667 11.68 14.6667 8C14.6667 4.32 11.68 1.33333 7.99333 1.33333ZM8 13.3333C5.05333 13.3333 2.66667 10.9467 2.66667 8C2.66667 5.05333 5.05333 2.66667 8 2.66667C10.9467 2.66667 13.3333 5.05333 13.3333 8C13.3333 10.9467 10.9467 13.3333 8 13.3333ZM8.66667 11.3333H7.33333V10H8.66667V11.3333Z"/></svg></i><span>사이즈</span><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M6.19333 4.47333C5.93333 4.73333 5.93333 5.15333 6.19333 5.41333L8.78 8L6.19333 10.5867C5.93333 10.8467 5.93333 11.2667 6.19333 11.5267C6.45333 11.7867 6.87333 11.7867 7.13333 11.5267L10.1933 8.46667C10.4533 8.20667 10.4533 7.78667 10.1933 7.52667L7.13333 4.46667C6.88 4.21333 6.45333 4.21333 6.19333 4.47333Z"/></svg></button></li>
       <li><button type="button" class="menu-item" data-depth="scroll"><i class="ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 4.66667C8.36667 4.66667 8.66667 4.96667 8.66667 5.33333V8C8.66667 8.36667 8.36667 8.66667 8 8.66667C7.63333 8.66667 7.33333 8.36667 7.33333 8V5.33333C7.33333 4.96667 7.63333 4.66667 8 4.66667ZM7.99333 1.33333C4.31333 1.33333 1.33333 4.32 1.33333 8C1.33333 11.68 4.31333 14.6667 7.99333 14.6667C11.68 14.6667 14.6667 11.68 14.6667 8C14.6667 4.32 11.68 1.33333 7.99333 1.33333ZM8 13.3333C5.05333 13.3333 2.66667 10.9467 2.66667 8C2.66667 5.05333 5.05333 2.66667 8 2.66667C10.9467 2.66667 13.3333 5.05333 13.3333 8C13.3333 10.9467 10.9467 13.3333 8 13.3333ZM8.66667 11.3333H7.33333V10H8.66667V11.3333Z"/></svg></i><span>스크롤</span><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M6.19333 4.47333C5.93333 4.73333 5.93333 5.15333 6.19333 5.41333L8.78 8L6.19333 10.5867C5.93333 10.8467 5.93333 11.2667 6.19333 11.5267C6.45333 11.7867 6.87333 11.7867 7.13333 11.5267L10.1933 8.46667C10.4533 8.20667 10.4533 7.78667 10.1933 7.52667L7.13333 4.46667C6.88 4.21333 6.45333 4.21333 6.19333 4.47333Z"/></svg></button></li>
-      <li><button type="button" class="menu-item" data-depth="shopmenu"><i class="ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 4.66667C8.36667 4.66667 8.66667 4.96667 8.66667 5.33333V8C8.66667 8.36667 8.36667 8.66667 8 8.66667C7.63333 8.66667 7.33333 8.36667 7.33333 8V5.33333C7.33333 4.96667 7.63333 4.66667 8 4.66667ZM7.99333 1.33333C4.31333 1.33333 1.33333 4.32 1.33333 8C1.33333 11.68 4.31333 14.6667 7.99333 14.6667C11.68 14.6667 14.6667 11.68 14.6667 8C14.6667 4.32 11.68 1.33333 7.99333 1.33333ZM8 13.3333C5.05333 13.3333 2.66667 10.9467 2.66667 8C2.66667 5.05333 5.05333 2.66667 8 2.66667C10.9467 2.66667 13.3333 5.05333 13.3333 8C13.3333 10.9467 10.9467 13.3333 8 13.3333ZM8.66667 11.3333H7.33333V10H8.66667V11.3333Z"/></svg></i><span>상점 메뉴 표기 방식</span><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M6.19333 4.47333C5.93333 4.73333 5.93333 5.15333 6.19333 5.41333L8.78 8L6.19333 10.5867C5.93333 10.8467 5.93333 11.2667 6.19333 11.5267C6.45333 11.7867 6.87333 11.7867 7.13333 11.5267L10.1933 8.46667C10.4533 8.20667 10.4533 7.78667 10.1933 7.52667L7.13333 4.46667C6.88 4.21333 6.45333 4.21333 6.19333 4.47333Z"/></svg></button></li>
+      <li><button type="button" class="menu-item" data-depth="shopmenu"><i class="ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 4.66667C8.36667 4.66667 8.66667 4.96667 8.66667 5.33333V8C8.66667 8.36667 8.36667 8.66667 8 8.66667C7.63333 8.66667 7.33333 8.36667 7.33333 8V5.33333C7.33333 4.96667 7.63333 4.66667 8 4.66667ZM7.99333 1.33333C4.31333 1.33333 1.33333 4.32 1.33333 8C1.33333 11.68 4.31333 14.6667 7.99333 14.6667C11.68 14.6667 14.6667 11.68 14.6667 8C14.6667 4.32 11.68 1.33333 7.99333 1.33333ZM8 13.3333C5.05333 13.3333 2.66667 10.9467 2.66667 8C2.66667 5.05333 5.05333 2.66667 8 2.66667C10.9467 2.66667 13.3333 5.05333 13.3333 8C13.3333 10.9467 10.9467 13.3333 8 13.3333ZM8.66667 11.3333H7.33333V10H8.66667V11.3333Z"/></svg></i><span>기본 메뉴 표기</span><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M6.19333 4.47333C5.93333 4.73333 5.93333 5.15333 6.19333 5.41333L8.78 8L6.19333 10.5867C5.93333 10.8467 5.93333 11.2667 6.19333 11.5267C6.45333 11.7867 6.87333 11.7867 7.13333 11.5267L10.1933 8.46667C10.4533 8.20667 10.4533 7.78667 10.1933 7.52667L7.13333 4.46667C6.88 4.21333 6.45333 4.21333 6.19333 4.47333Z"/></svg></button></li>
     </ul>
   </div>
 
@@ -1948,12 +1957,12 @@
   </div>
 
   <div class="depth is-hidden" id="depthUmenu">
-    <div class="depth-head"><button type="button" class="back-btn" data-back aria-label="뒤로"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M9.80667 4.47333C10.0667 4.73333 10.0667 5.15333 9.80667 5.41333L7.22 8L9.80667 10.5867C10.0667 10.8467 10.0667 11.2667 9.80667 11.5267C9.54667 11.7867 9.12667 11.7867 8.86667 11.5267L5.80667 8.46667C5.54667 8.20667 5.54667 7.78667 5.80667 7.52667L8.86667 4.46667C9.12 4.21333 9.54667 4.21333 9.80667 4.47333Z"/></svg></button><h2>상점 메뉴 표기</h2></div>
+    <div class="depth-head"><button type="button" class="back-btn" data-back aria-label="뒤로"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M9.80667 4.47333C10.0667 4.73333 10.0667 5.15333 9.80667 5.41333L7.22 8L9.80667 10.5867C10.0667 10.8467 10.0667 11.2667 9.80667 11.5267C9.54667 11.7867 9.12667 11.7867 8.86667 11.5267L5.80667 8.46667C5.54667 8.20667 5.54667 7.78667 5.80667 7.52667L8.86667 4.46667C9.12 4.21333 9.54667 4.21333 9.80667 4.47333Z"/></svg></button><h2>기본 메뉴 표기</h2></div>
     <div class="um-body">
-      <p class="um-desc">로그인, 장바구니 등 상점 메뉴의 표기 방식을 설정해주세요</p>
+      <p class="um-desc">로그인, 장바구니, 검색 등 기본 메뉴의 표기 방식을 선택하세요.</p>
       <div class="um-wrap">
         <button type="button" class="um-dd" id="umDd" aria-haspopup="listbox" aria-expanded="false"><img class="vis" alt=""><span></span><img class="chev" src="assets/umenu/chevron-down.svg" alt=""></button>
-        <ul class="um-menu" id="umMenu" role="listbox" aria-label="상점 메뉴 표기" hidden></ul>
+        <ul class="um-menu" id="umMenu" role="listbox" aria-label="기본 메뉴 표기" hidden></ul>
       </div>
     </div>
   </div>
@@ -2823,7 +2832,7 @@ function mediaUse() {
 // top-bar case switch: Shop (light media) with or without the header over it; follows 헤더 표시 too
 function syncMediaCase(use = mediaUse()) {
   const sw = document.getElementById('mediaCase');
-  sw.hidden = !DESKS[state.desk].overlap;
+  sw.hidden = true; // 기본 메뉴 표기 데모: 미디어 케이스 토글 숨김
   const cur = use.light.length ? 'both' : 'dark';
   sw.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.case === cur)));
 }
@@ -4264,7 +4273,7 @@ document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click'
 /* ── 상점 메뉴 표기 depth: 검색 · 로그인 · 장바구니 labels in both previews ── */
 const UMENU = [
   ['cap', '영문 - 첫 글자만 대문자', 'aa-cap'], ['upper', '영문 - 모두 대문자', 'aa-upper'],
-  ['lower', '영문 - 모두 소문자', 'aa-lower'], ['ko', '국문', 'aa-cap'],
+  ['lower', '영문 - 모두 소문자', 'aa-lower'], ['ko', '국문', 'ko'],
 ];
 // 유틸리티 메뉴명 (spec image): 영문 원문은 Sentence case, 국문은 아래 표기
 const UT_KO = { search: '검색', signin: '로그인', bag: '장바구니 (0)', account: '마이페이지', menu: '메뉴', close: '닫기' };
@@ -4595,6 +4604,7 @@ function histGo(step) {
 undoBtn.addEventListener('click', () => histGo(-1));
 redoBtn.addEventListener('click', () => histGo(1));
 document.addEventListener('keydown', e => {
+  if (document.querySelector('.topbar .history[hidden]')) return; // 기본 메뉴 표기 데모: no undo / redo
   if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
   const k = e.key.toLowerCase();
   if (k !== 'z' && k !== 'y') return;
